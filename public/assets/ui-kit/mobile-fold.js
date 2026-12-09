@@ -11,6 +11,10 @@
    anywhere) opens it on the way, so «Buy» → #order lands on the form open.
 
    MobileFold.open(section) opens one from a page's own script (a bar, a button that is not a link).
+
+   ALWAYS (2026-11-26, Michael, the A1 landing's «water without bottles» table): `data-fold-always` beside `data-mfold`
+   folds the section at every width, the same plate; it carries .is-fold-always and section.css «MOBILE FOLD» applies to
+   it on a computer as well.
    ───────────────────────────────────────────────────────────────────────────── */
 (function () {
   'use strict';
@@ -20,7 +24,9 @@
     var given = sec.getAttribute('data-mfold');
     if (given) return given;
     var h2 = sec.querySelector(':scope > .sec-head h2');
-    if (h2) return h2.textContent.replace(/\s+/g, ' ').trim();   /* words only: a drawn lockup (A1) would come in empty */
+    /* words only: a drawn lockup (A1) is put back as its name (its aria-label), so «Order A1» stays whole whichever script drew first (2026-12-08) */
+    if (h2) { var c = h2.cloneNode(true); [].forEach.call(c.querySelectorAll('.sec-lockup'), function (l) { l.replaceWith(l.getAttribute('aria-label') || l.dataset.device || l.textContent); });
+      return c.textContent.replace(/\s+/g, ' ').trim(); }
     return sec.getAttribute('aria-label') || '';
   }
   function wrap (sec) {
@@ -34,7 +40,20 @@
     var body = plate.querySelector('.panel-body'); kids.forEach(function (k) { body.appendChild(k); });
     sec.appendChild(plate); sec.classList.add('has-mfold');
     if (window.Accordion && Accordion.bind) Accordion.bind(plate);
+    early(plate);
     made.push({ sec: sec, plate: plate, kids: kids });
+  }
+  /* A FOLD'S PICTURES BEFORE IT OPENS (2026-12-05, from the A1 landing — Michael: «на мобайле аккордеоны открываются рывками») —
+     a folded section's lazy pictures began loading only as it opened, and each one, as it came, changed the height the fold was
+     opening to. They are asked for once the fold's title comes within a screen and a half, and on the tap at the latest. */
+  var io = 'IntersectionObserver' in window ? new IntersectionObserver(function (es) { es.forEach(function (e) {
+    if (e.isIntersecting) { io.unobserve(e.target); pics(e.target); } }); }, { rootMargin: '150% 0px' }) : null;
+  function pics (plate) { if (plate.__pics) return; plate.__pics = true;
+    [].forEach.call(plate.querySelectorAll('img[loading="lazy"]'), function (im) { im.loading = 'eager'; }); }
+  function early (plate) {
+    var t = plate.querySelector(':scope > .panel-title'); if (!t) return;
+    t.addEventListener('pointerdown', function () { pics(plate); }, { passive: true });
+    if (io) io.observe(plate);
   }
   function unwrap (m) { m.kids.forEach(function (k) { m.sec.insertBefore(k, m.plate); }); m.plate.remove(); m.sec.classList.remove('has-mfold'); }
   function open (sec) {
@@ -49,11 +68,21 @@
       var p = m.sec.previousElementSibling;
       while (p && (p.hidden || getComputedStyle(p).display === 'none')) p = p.previousElementSibling;
       m.sec.classList.toggle('is-mfold-first', !(p && p.classList.contains('has-mfold')));
+      var n = m.sec.nextElementSibling;
+      while (n && (n.hidden || getComputedStyle(n).display === 'none')) n = n.nextElementSibling;
+      m.sec.classList.toggle('is-mfold-last', !(n && n.classList.contains('has-mfold')));
     });
   }
   function sync () {
-    if (mq.matches) { [].forEach.call(document.querySelectorAll('section[data-mfold]'), wrap); edges(); }
-    else { made.forEach(function (m) { unwrap(m); m.sec.classList.remove('is-mfold-first'); }); made = []; }
+    if (mq.matches) { [].forEach.call(document.querySelectorAll('section[data-mfold]'), wrap); }
+    else {
+      made = made.filter(function (m) {
+        if (m.sec.hasAttribute('data-fold-always')) return true;
+        unwrap(m); m.sec.classList.remove('is-mfold-first', 'is-mfold-last'); return false; });
+      [].forEach.call(document.querySelectorAll('section[data-mfold][data-fold-always]'), wrap);
+    }
+    made.forEach(function (m) { m.sec.classList.toggle('is-fold-always', m.sec.hasAttribute('data-fold-always')); });
+    edges();
   }
 
   function start () {
@@ -65,5 +94,39 @@
     if (location.hash) { var t = document.getElementById(location.hash.slice(1)); if (t) open(t); }
   }
   window.MobileFold = { open: open, sync: sync };
+
+  /* THE DIVIDER'S WIDTH (2026-12-08, from the A1 landing): on a computer the always-folds read as a list with a short line over each
+     (section.css «THE FOLDS AS A LIST»); the line is as wide as the page's widest fold title — its name, the gap and the plus — set
+     as --fold-rule-w on the root, measured again on a resize, as the fonts come and when a title changes (another language) */
+  (function () {
+    var Q = '.is-fold-always > .mfold > button.panel-title', t = 0, ro = window.ResizeObserver ? new ResizeObserver(soon) : null, seen = [];
+    function measure() {
+      var max = 0;
+      [].forEach.call(document.querySelectorAll(Q), function (b) {
+        var n = b.querySelector('.mfold-name'), s = b.querySelector('.mfold-sign'); if (!n) return;
+        if (ro && seen.indexOf(n) < 0) { seen.push(n); ro.observe(n); }
+        var w = n.getBoundingClientRect().width;
+        if (s) w += s.getBoundingClientRect().width + (parseFloat(getComputedStyle(b).columnGap) || 0);
+        if (w > max) max = w;
+      });
+      if (max) document.documentElement.style.setProperty('--fold-rule-w', Math.ceil(max) + 'px');
+    }
+    function soon() { clearTimeout(t); t = setTimeout(measure, 120); }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', soon); else soon();
+    addEventListener('load', soon); addEventListener('resize', soon);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(soon);
+    setTimeout(measure, 1500);
+  })();
+  /* GONE ON A PHONE (section.css .is-m-gone, with data-m-handoff): up to 767 its id goes to the next folded section, wider it comes back — before the folds
+     open for the address (start below), so #that-id opens the fold */
+  (function () {
+    var mq = matchMedia('(max-width: 767px)');
+    [].forEach.call(document.querySelectorAll('.is-m-gone[id][data-m-handoff]'), function (b) {
+      var f = b.nextElementSibling; while (f && !f.hasAttribute('data-mfold')) f = f.nextElementSibling; if (!f) return;
+      var id = b.id, own = f.id;
+      function set() { if (mq.matches) { b.removeAttribute('id'); f.id = id; } else { if (own) f.id = own; else f.removeAttribute('id'); b.id = id; } }
+      set(); if (mq.addEventListener) mq.addEventListener('change', set); else mq.addListener(set);
+    });
+  })();
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
 })();

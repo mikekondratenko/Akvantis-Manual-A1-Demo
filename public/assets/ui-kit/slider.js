@@ -68,8 +68,9 @@
       slides.forEach(function (sl) { if (sl.querySelector(':scope > .slide-in')) return;
         var w = document.createElement('div'); w.className = 'slide-in';
         while (sl.firstChild) w.appendChild(sl.firstChild); sl.appendChild(w); });
+      var phone = matchMedia('(max-width: 767px)');   /* a phone: every slide full size (2026-12-06, from the A1 landing) */
       var scale = function () { sq = false; var mid = track.scrollLeft + track.clientWidth / 2;
-        slides.forEach(function (sl) { var w = sl.offsetWidth || 1, x = sl.offsetLeft - (sl.offsetParent === track ? 0 : track.offsetLeft) + w / 2,
+        slides.forEach(function (sl) { if (phone.matches) { sl.style.setProperty('--slide-s', '1'); return; } var w = sl.offsetWidth || 1, x = sl.offsetLeft - (sl.offsetParent === track ? 0 : track.offsetLeft) + w / 2,
             d = Math.min(1, Math.abs(x - mid) / (w + 12));   /* the slide's middle on the track, whoever its offsetParent is */
           sl.style.setProperty('--slide-s', (1 - (1 - side) * d).toFixed(4));
           sl.style.setProperty('--slide-o', x > mid ? 'left center' : 'right center'); }); };   /* shrink toward the middle: the neighbour keeps its edge by the gap */

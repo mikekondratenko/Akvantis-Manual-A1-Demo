@@ -1,5 +1,5 @@
 /* ─────────────────────────────────────────────────────────────────────────────
-   Popup — a frosted plate over a scrim (moved out of kit.css 2026-10-29, so a page that cannot
+   Popup — a solid plate over a scrim (moved out of kit.css 2026-10-29, so a page that cannot
    take kit.css — the landing — can open one: the towel's name in the order form, choice.js).
    kit.css @imports this file, so every tool keeps it unchanged. Requires tokens.css, button.css.
 
@@ -14,20 +14,18 @@
    A panel that happens to float: 24px inset, 16px between blocks, the confirming action
    rightmost, closest to the corner the cursor leaves from.
 
-   ── FROST, ALWAYS (2026-10-21) ── every popup is the frost the location sheet and the bar
-   wear: --frost-900 with the blur, the frost's 1px edge, no drop shadow. It was a solid
-   --black-900 plate, frosted only inside an `.is-frosted` surface; one surface for every
-   floating thing now. Inside it the tiles follow the frost rule — white at low alpha, not
-   a grey step — so a row or a field on a popup takes whatever shows through. */
+   ── SOLID, NEVER FROST (2026-11-25, Michael: «never frost on popups») ── the plate is the page's own
+   colour (--page: white on paper, black on the dark ground), no blur, a hairline edge and a soft
+   shadow to lift it off the scrim; inside it the tiles are the page's tiles (--tile), as anywhere
+   else. (2026-10-21 to 11-25 it was --frost-900 with the blur.) */
 .popup {
   position: relative; width: 468px; max-width: 100%;
   display: flex; flex-direction: column; gap: var(--space-16);
   padding: var(--space-24);
   border-radius: var(--radius-16);
-  --tile: var(--on-frost); --tile-hover: var(--on-frost-hover);
-  background: var(--frost-900);
-  backdrop-filter: var(--frost-blur); -webkit-backdrop-filter: var(--frost-blur);
-  box-shadow: var(--frost-edge);
+  background: var(--page);
+  border: 1px solid var(--tile-edge);
+  box-shadow: 0 24px 64px rgba(17, 18, 17, .18);
   max-height: calc(100dvh - var(--space-48, 48px)); overflow-y: auto;   /* a tall one scrolls inside, on a phone too (2026-10-29) */
 }
 /* ── POPUP OVERLAY ──
@@ -65,6 +63,91 @@
 .popup.is-start  .popup-actions { justify-content: flex-start; }
 .popup.is-center .popup-header  { text-align: center; align-items: center; padding-inline: var(--space-40); }
 .popup.is-center .popup-actions { justify-content: center; }
-/* On paper the title is the ink, not white (2026-10-29: the popup is frost on either ground). */
+/* On paper the title is the ink, not white (the plate is the page's colour on either ground). */
 [data-theme="light"] .popup-title { color: var(--ink); }
 [data-theme="light"] .popup-text { color: var(--ink-muted); }
+/* ── ONE WAY IN (2026-12-06, from the A1 landing: «all the popups the same appearance — a plain fade and a small zoom in») ──
+   On a computer (from 1280, a mouse) the scrim fades in and the plate grows from 96 % to its size, 280 ms on the emphasized ease.
+   It leaves at once. A phone shows it at once, as before; reduced motion too. */
+@keyframes popup-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes popup-in { from { opacity: 0; transform: scale(.96); } to { opacity: 1; transform: none; } }
+@media (min-width: 1280px) and (hover: hover) and (prefers-reduced-motion: no-preference), (min-width: 1280px) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .popup-overlay:not([hidden]) { animation: popup-fade var(--duration-slow) var(--ease-standard) both; }
+  .popup-overlay:not([hidden]) > .popup { animation: popup-in var(--duration-slow) var(--ease-emphasized) both; }
+}
+/* COMPACT (2026-12-07, from the A1 landing's «leave a review»): less room round everything — the plate's parts 12 apart, the
+   head's words 4 apart and 4 over what follows */
+.popup.is-compact { gap: var(--space-12); }
+.popup.is-compact .popup-header { padding-bottom: var(--space-4); gap: var(--space-4); }
+
+/* ── OPENING AND CLOSING (2026-12-08, from the A1 landing): popup.js — [data-popup="id"] opens, the scrim, the ×, [data-popup-close]
+   and Esc close; a card holding a [data-popup] opens it from anywhere on it. ──
+   THE PAGE STAYS PUT: html.popup-lock while one is open — the root only (overflow on the body would make every sticky part of the page
+   stick to the body's top), the popup scrolls inside. */
+html.popup-lock { overflow: hidden; overscroll-behavior: none; }
+html.popup-lock body { overscroll-behavior: none; }
+/* PAST THE PHONE'S BARS (the A1 landing): the scrim runs 240 past the screen's top and foot, so the browser's bars sliding in and out
+   never uncover the page; its padding goes with it */
+.popup-overlay { top: -240px; bottom: -240px; padding-top: calc(240px + var(--space-24)); padding-bottom: calc(240px + var(--space-24)); }
+/* THE CONFIRM (order.js «Cancel the order?», «Remove from the order?»; the A1 landing 2026-11-24): the region sheet's plate over a
+   lighter scrim, the two buttons sharing the width — «Keep» pale on the left, the confirming one black on the right */
+.popup-overlay:has(> .order-cancel-pop) { background: var(--scrim-50); }
+.order-cancel-pop { background: var(--black-900); -webkit-backdrop-filter: none; backdrop-filter: none; }
+[data-theme="light"] .order-cancel-pop { background: var(--page); box-shadow: 0 0 0 1px var(--fixed-ink-06), 0 16px 40px var(--fixed-ink-16); }
+.order-cancel-pop .popup-actions { display: grid; grid-template-columns: 1fr 1fr; }
+.order-cancel-pop .popup-actions .btn { width: 100%; }
+/* WIDE (the A1 landing's warranty popup): .popup.is-wide — 880, the scroll kept inside */
+.popup.is-wide { width: 880px; overscroll-behavior: contain; }
+
+/* A HEAD THAT STAYS (2026-12-09, from the A1 landing's warranty and membrane popups): .has-sticky-head — the header a row, the title
+   and the × (put inside the header, not in the corner), held at the top while the rest scrolls under it; from 768 the plate no taller
+   than 560 (the head and a few rows). popup.js gives the plate --popup-head, the head's height, so a table's column names stick under
+   it (section.css COMPARE in a popup). Goes well with .is-wide.
+     <div class="popup is-wide has-sticky-head"><div class="popup-header"><div class="popup-title">…</div><button class="icon-btn popup-close">…</button></div>…</div> */
+.popup.has-sticky-head { padding-top: 0; padding-bottom: var(--space-20, 20px); }
+.popup.has-sticky-head > .popup-header { position: sticky; top: 0; z-index: 3; flex-direction: row; align-items: center; justify-content: space-between;
+  gap: var(--space-20, 20px); margin: 0 calc(-1 * var(--space-24)); padding: var(--space-24) var(--space-16) var(--space-24) var(--space-24); background: var(--page); }
+.popup.has-sticky-head > .popup-header > .popup-title { font-size: var(--text-32); line-height: 1.15; color: var(--ink); }
+.popup.has-sticky-head > .popup-header > .popup-close { position: static; flex: none; }
+@media (min-width: 768px) { .popup.has-sticky-head { max-height: min(560px, calc(100dvh - var(--space-48))); } }
+@media (max-width: 767px) {
+  .popup.has-sticky-head { padding-inline: var(--space-20, 20px); }
+  .popup.has-sticky-head > .popup-header { gap: var(--space-16); margin-inline: calc(-1 * var(--space-20, 20px)); padding: var(--space-20, 20px) var(--space-12) var(--space-16) var(--space-20, 20px); }
+  .popup.has-sticky-head > .popup-header > .popup-title { font-size: var(--text-24); }
+}
+/* THE WHOLE SCREEN ON A PHONE (2026-12-09, from the A1 landing's care popups): .is-full-m — up to 767 the plate fills the screen,
+   4 from every edge (the safe areas kept), corners 24, as the phone menu */
+@media (max-width: 767px) {
+  .popup-overlay:has(> .popup.is-full-m) { align-items: stretch; justify-content: stretch;
+    padding: calc(240px + max(var(--space-4), env(safe-area-inset-top))) var(--space-4) calc(240px + max(var(--space-4), env(safe-area-inset-bottom))); }
+  .popup.is-full-m { width: 100%; max-width: none; max-height: none; height: auto; border-radius: var(--radius-24); }
+}
+
+/* A PRODUCT (2026-12-09, from the A1 landing's cartridge popups — Michael: «понадобятся на разных лендингах с разным контентом»):
+   .popup.is-product — its picture (.popup-pic, never rounded) beside its words (.popup-body: the .popup-title, a .t-lead, facts as a
+   .popup-facts <dl>, then .popup-buy: the price and the button); stacked on a phone. From 768 the picture fills the popup's height
+   edge to edge (its empty sides cut), the words a 320 column, the price and the button held at its foot, the rest in the middle.
+   A button that adds to the order and should close it carries data-popup-close.
+     <div class="popup is-product"><button class="icon-btn popup-close">…</button><div class="popup-pic"><img …></div>
+       <div class="popup-body"><p class="popup-title t-h3">…</p><p class="t-lead">…</p><dl class="popup-facts"><div><dt>…</dt><dd>…</dd></div></dl>
+       <div class="popup-buy"><p class="t-title">€…</p><a class="btn btn-secondary" data-popup-close …>Buy</a></div></div></div> */
+.popup.is-product { width: min(760px, calc(100vw - 32px)); display: grid; grid-template-columns: 1fr; gap: var(--space-24); }
+.popup.is-product > .popup-pic { aspect-ratio: 1; overflow: hidden; }
+.popup.is-product > .popup-pic img { display: block; width: 100%; height: 100%; object-fit: contain; border-radius: 0; }
+.popup.is-product .popup-body { display: grid; align-content: start; gap: var(--space-16); }
+.popup.is-product .popup-body > .popup-title { margin: 0; padding-right: var(--space-40, 40px); }
+.popup-facts { display: grid; gap: var(--space-8); margin: 0; }
+.popup-facts > div { display: grid; grid-template-columns: 9em 1fr; gap: var(--space-16); padding-block: var(--space-8); border-top: 1px solid var(--line, var(--fixed-ink-10)); }
+.popup-facts dt { color: var(--ink-muted); }
+.popup-facts dd { margin: 0; }
+.popup-buy { display: grid; gap: var(--space-16); margin-top: var(--space-8); justify-items: stretch; }
+@media (min-width: 768px) {
+  .popup.is-product { grid-template-columns: 1fr 320px; gap: var(--space-40, 40px); align-items: stretch; min-height: min(600px, calc(100svh - 64px)); }
+  .popup.is-product > .popup-pic { aspect-ratio: auto; height: auto; margin: calc(-1 * var(--space-24)) 0 calc(-1 * var(--space-24)) calc(-1 * var(--space-24)); }
+  .popup.is-product > .popup-pic img { object-fit: cover; }
+  .popup.is-product .popup-body { grid-template-rows: 1fr auto auto auto 1fr auto; align-content: stretch; padding-bottom: var(--space-8); }
+  .popup.is-product .popup-body > .popup-title { grid-row: 2; }
+  .popup.is-product .popup-body > .t-lead { grid-row: 3; }
+  .popup.is-product .popup-body > .popup-facts { grid-row: 4; }
+  .popup.is-product .popup-body > .popup-buy { grid-row: 6; margin-top: 0; }
+}

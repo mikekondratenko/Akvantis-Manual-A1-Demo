@@ -12,8 +12,8 @@
          <div class="panel-body"><p>Answer</p></div></div>
      </div>
 
-   Contract: the button's aria-expanded, the fold's data-open (panel.css animates 0fr → 1fr
-   on it) and `inert` on a closed fold, so a Tab cannot land inside it. `data-accordion="one"`
+   Contract: the button's aria-expanded, the fold's data-open (panel.css animates its height
+   on it, «FOLD BY HEIGHT») and `inert` on a closed fold, so a Tab cannot land inside it. `data-accordion="one"`
    on a container keeps one open at a time inside it.
 
    Runs itself on every `button.panel-title[aria-controls]` once the page is parsed; a page
@@ -41,7 +41,37 @@
       });
     });
   }
+  /* FOLD BY HEIGHT (2026-12-05, from the A1 landing; panel.css «FOLD BY HEIGHT») — every .panel-fold on the page, however its
+     data-open is flipped (this file, a page's own script, MobileFold), opens and closes by its height in pixels: open — from 0 to the
+     content's height, then auto (.is-done); close — from its height to 0. Folds added later are picked up too. */
+  var RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function wait(f) { if (RM) return 0; var d = parseFloat(getComputedStyle(f).transitionDuration) || 0; return d * 1000 + 20; }
+  function go(f) {
+    var open = f.getAttribute('data-open') === 'true';
+    if (open === f.__open) return; f.__open = open;
+    clearTimeout(f.__t);
+    if (open) {
+      f.classList.remove('is-done'); f.style.height = '0px'; void f.offsetHeight;
+      f.style.height = f.scrollHeight + 'px';
+      f.__t = setTimeout(function () { f.classList.add('is-done'); f.style.height = ''; }, wait(f));
+    } else {
+      f.style.height = f.offsetHeight + 'px'; f.classList.remove('is-done'); void f.offsetHeight;
+      f.style.height = '0px';
+      f.__t = setTimeout(function () { f.style.height = ''; }, wait(f));
+    }
+  }
+  function watch(f) {
+    if (f.__watched) return; f.__watched = true; f.classList.add('is-px');
+    f.__open = f.getAttribute('data-open') === 'true'; if (f.__open) f.classList.add('is-done');
+    new MutationObserver(function () { go(f); }).observe(f, { attributes: true, attributeFilter: ['data-open'] });
+  }
+  function folds() { [].forEach.call(document.querySelectorAll('.panel-fold'), watch); }
+  function start() {
+    bind(); folds();
+    new MutationObserver(function (m) { if (m.some(function (r) { return r.addedNodes.length; })) folds(); })
+      .observe(document.body, { childList: true, subtree: true });
+  }
   window.Accordion = { bind: bind, set: set };
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { bind(); });
-  else bind();
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
+  else start();
 })();

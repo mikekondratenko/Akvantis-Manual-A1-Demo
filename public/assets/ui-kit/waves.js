@@ -384,3 +384,13 @@
     else auto();
   }
 })(typeof window !== 'undefined' ? window : this);
+
+/* A STILL GROUND (2026-12-09, from the A1 landing, perf): each waves canvas's own colours as --lite-bg on its card, for a page that
+   stops its moving pictures on a weak device (the landing's <html data-lite>) to paint instead */
+(function () {
+  if (typeof document === 'undefined') return;
+  var run = function () { [].forEach.call(document.querySelectorAll('canvas[data-waves]'), function (c) {
+    try { var o = JSON.parse(c.getAttribute('data-waves')) || {};
+      c.parentNode.style.setProperty('--lite-bg', 'linear-gradient(to bottom, ' + (o.sky || '#bcc8dc') + ', ' + (o.water || '#ededed') + ')'); } catch (e) {} }); };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', run); else run();
+})();

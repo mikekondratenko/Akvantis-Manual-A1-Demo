@@ -46,12 +46,20 @@
     input.setAttribute('role', 'combobox'); input.setAttribute('aria-autocomplete', 'list');
     input.setAttribute('aria-controls', list.id); input.setAttribute('aria-expanded', 'false'); input.autocomplete = 'off';
     var open = function (on) { list.hidden = !on; input.setAttribute('aria-expanded', on ? 'true' : 'false'); };
-    var mark = function (i) { active = i; [].forEach.call(list.children, function (li, j) { li.classList.toggle('is-active', j === i);
+    var opts_ = function () { return list.querySelectorAll('.suggest-opt'); };   /* the options only — a heading or a note may stand among them */
+    var mark = function (i) { active = i; [].forEach.call(opts_(), function (li, j) { li.classList.toggle('is-active', j === i);
       if (j === i) { input.setAttribute('aria-activedescendant', li.id); li.scrollIntoView({ block: 'nearest' }); } }); };
-    var draw = function () {
-      list.innerHTML = items.length ? items.map(function (it, i) {
-        return '<li class="suggest-opt" role="option" id="' + id + '-o' + i + '"><b>' + esc(it.line) + '</b>' + (it.sub ? '<small>' + esc(it.sub) + '</small>' : '') + '</li>'; }).join('')
-        : '<li class="suggest-empty">' + esc(opts.empty) + '</li>';
+    /* the letters typed, bold in each name (2026-11-25); a heading over the list and a note under it (opts.head / opts.foot,
+       text or q → text), and an empty list that can say more than words (opts.emptyHtml → HTML) */
+    var lit = function (t, q) { var e = esc(t); if (!q) return e; var i = t.toLowerCase().indexOf(q.toLowerCase()); if (i < 0) return e;
+      return esc(t.slice(0, i)) + '<mark>' + esc(t.slice(i, i + q.length)) + '</mark>' + esc(t.slice(i + q.length)); };
+    var say = function (v, q) { return typeof v === 'function' ? v(q) : v; };
+    var draw = function (q) {
+      var head = say(opts.head, q), foot = say(opts.foot, q), empty = opts.emptyHtml && opts.emptyHtml(q);
+      list.innerHTML = items.length ? (head ? '<li class="suggest-head" role="presentation">' + esc(head) + '</li>' : '') + items.map(function (it, i) {
+        return '<li class="suggest-opt" role="option" id="' + id + '-o' + i + '"><b>' + lit(it.title || it.line, q) + '</b>' + (it.sub ? '<small>' + esc(it.sub) + '</small>' : '') + '</li>'; }).join('')
+        + (foot ? '<li class="suggest-note" role="presentation">' + esc(foot) + '</li>' : '')
+        : (empty ? '<li class="suggest-empty">' + empty + '</li>' : '<li class="suggest-empty">' + esc(opts.empty) + '</li>');
       active = -1; open(true);
     };
     var take = function (i) { var it = items[i]; if (!it) return; picked = it; input.value = it.line; input.setCustomValidity(''); open(false); onPick(it);
@@ -63,13 +71,13 @@
       var q = all ? '' : input.value.trim(); if (ctl) ctl.abort();
       if (all ? opts.blank === false : q.length < (opts.min || 0)) { items = []; open(false); return; }
       ctl = new AbortController(); box.classList.add('is-busy');
-      Promise.resolve().then(function () { return source(q, ctl.signal); }).then(function (r) { items = r; draw(); })
+      Promise.resolve().then(function () { return source(q, ctl.signal); }).then(function (r) { items = r; draw(q); })
         .then(function () { if (picked) items.forEach(function (it, i) { if (it.line === picked.line) mark(i); }); })   /* the one taken, marked in the full list */
         .catch(function (e) { if (e.name !== 'AbortError') { items = []; list.innerHTML = '<li class="suggest-empty">' + esc(T('Nova Poshta does not answer — try again in a minute')) + '</li>'; open(true); } })
         .then(function () { box.classList.remove('is-busy'); });
     };
     input.addEventListener('input', function (e) { if (!e.isTrusted) return;   /* our own event after a pick */
-      picked = null; input.setCustomValidity(input.value.trim() ? T('Choose from the list') : ''); onPick(null);
+      picked = null; input.setCustomValidity(input.value.trim() && !opts.free ? T('Choose from the list') : ''); onPick(null);   /* opts.free: what is typed counts too (2026-11-25) */
       clearTimeout(timer); timer = setTimeout(run, 250); });
     /* A click or the focus opens the list (2026-10-31): the whole one when the field is empty or
        holds a choice, the matches when something was typed and not taken. */
@@ -84,11 +92,16 @@
       else if (e.key === 'Escape') { open(false); }
     });
     list.addEventListener('mousedown', function (e) { e.preventDefault(); });   /* keep the focus in the field */
-    list.addEventListener('click', function (e) { var li = e.target.closest('.suggest-opt'); if (li) take([].indexOf.call(list.children, li)); });
-    input.addEventListener('blur', function () { setTimeout(function () { open(false); }, 120); });
+    list.addEventListener('click', function (e) { if (e.target.closest('a')) return;   /* a link in the empty note — a call, a messenger */
+      var li = e.target.closest('.suggest-opt'); if (li) take([].indexOf.call(opts_(), li)); });
+    input.addEventListener('blur', function () { setTimeout(function () { open(false); }, 180); });
     return { reset: function () { picked = null; items = []; input.value = ''; input.setCustomValidity(''); open(false); } };
   }
 
+  /* A PLACE IN TWO LINES (2026-11-25): the name, and under it the kind, the district and the region — two «Олександрівка»
+     told apart at a glance; the field still takes the full line (Present) */
+  var place2 = function (a) { return { line: a.Present, title: a.MainDescription || a.Present, value: a,
+    sub: [a.SettlementTypeCode, [a.Region && a.Region + ' ' + (a.RegionTypesCode || 'р-н'), a.Area && a.Area + ' ' + (a.ParentRegionCode || 'обл.')].filter(Boolean).join(', ')].filter(Boolean).join(' · ') }; };
   /* POPULAR (2026-10-31) — what the city field lists before a letter is typed: the largest places,
      each asked for once by its name (searchSettlements has no «all») and kept for the page. */
   var BIG = ['Київ', 'Харків', 'Одеса', 'Дніпро', 'Львів', 'Запоріжжя', 'Вінниця', 'Полтава', 'Івано-Франківськ', 'Чернівці'], big;
@@ -97,8 +110,13 @@
       return call(url, 'searchSettlements', { CityName: n, Limit: '5', Page: '1' }).then(function (d) {
         return ((d[0] && d[0].Addresses) || []).filter(function (a) { return a.MainDescription === n && a.Warehouses > 0; })[0]; }).catch(function () { return null; }); }))
       .then(function (r) { r = r.filter(Boolean); if (!r.length) big = null; return r; });
-    return big.then(function (r) { return r.map(function (a) { return { line: a.Present, value: a }; }); });
+    return big.then(function (r) { return r.map(place2); });
   }
+
+  /* KitCombo (2026-11-25, the A1 landing's AKVANTIS Service towns): the same combobox for any list — the Nova Poshta flow
+     (a list on focus, a heading and a note, the letters in bold, two lines a place, a note when nothing matches) over a source
+     of your own: KitCombo(input, list, q → [{ line, title, sub }], onPick, { head, foot, empty, emptyHtml, min, free }) */
+  window.KitCombo = combo;
 
   function init(root) {
     var url = root.dataset.npEndpoint || API, kind = root.dataset.np === 'locker' ? 'locker' : 'branch';
@@ -150,14 +168,18 @@
     var cityBox = combo(city, city.parentNode.querySelector('.suggest-list'), function (q, signal) {
       if (!q) return popular(url);   /* nothing typed yet: the largest places, to pick with one tap */
       return call(url, 'searchSettlements', { CityName: q, Limit: '20', Page: '1' }, signal).then(function (d) {
-        return ((d[0] && d[0].Addresses) || []).filter(function (a) { return a.Warehouses > 0; })
-          .map(function (a) { return { line: a.Present, value: a }; }); });
+        return ((d[0] && d[0].Addresses) || []).filter(function (a) { return a.Warehouses > 0; }).map(place2); });
     }, function (it) {
       place = it ? it.value : null; if (pointBox) { pointBox.reset(); ref.value = ''; } if (streetBox) { streetBox.reset(); if (sref) sref.value = ''; }
       hold(!place); if (point) point.required = true;
       if (place && (point || street)) setTimeout(function () { (point || street).focus(); }, 0);
       tell(place);
-    }, { min: 2, empty: T('No such place with a Nova Poshta branch — type it in Ukrainian: Київ, Львів…') });
+    }, { min: 2, empty: T('No such place with a Nova Poshta branch — type it in Ukrainian: Київ, Львів…'),
+      /* 2026-11-25 (the team: «people thought those ten were the only places Nova Poshta goes»): over the ten, «Popular cities»;
+         under them, that every place with a branch is there; nothing found → the page's own help ([data-np-help], if any) */
+      head: function (q) { return q ? '' : T('Popular cities'); },
+      foot: function (q) { return q ? '' : T('We deliver to every place with a Nova Poshta branch — just start typing its name'); },
+      emptyHtml: function () { var h = document.querySelector('[data-np-help]'); return h ? h.innerHTML : ''; } });
   }
 
   /* ── QUOTE (2026-10-26) ── a row label[data-np-quote="WarehouseWarehouse | WarehousePostomat |

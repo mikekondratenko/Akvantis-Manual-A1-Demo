@@ -1,0 +1,112 @@
+/* ─────────────────────────────────────────────────────────────────────────────────────────────────────────────
+   Tools UI Kit — THE MOBILE MENU (2026-12-07, from the A1 landing — Michael: «for the mobile header the kit needs a
+   mobile menu»; the landing's since 2026-11-22, its last look 2026-11-29 / 12-02).
+
+   The burger of `.header.has-menu` (header.css) opens it, up to 1023: a white card 4 from every edge over the page
+   dimmed, its own ✕ in the corner (the bar steps out of sight under it), one column that scrolls as a whole:
+     · the page's sections, centred, the one on the screen on a light plate;
+     · «Manual and documents» — the footer's links in a fold (the kit's line plate, its plus);
+     · «Region and language» — the region picker (locale.js KitLocPicker) in a fold;
+     · the number and the messengers in one row, the footer's social icons under it;
+   the kit's hairline between the blocks; the lines come in one after another as it opens.
+
+   The page writes only the sections; menu.js builds the rest from what the page already has (the footer, the region
+   sheet, a contact block named on the menu) — one source for each.
+     <div class="menu" id="menu" hidden data-call=".contact-call" data-messengers=".contact-msg a">
+       <div class="menu-scrim"></div>
+       <nav class="menu-sheet" aria-label="Menu"><a href="#a">…</a><a href="#b">…</a> …</nav>
+     </div>
+   Requires tokens.css; panel.css (the folds' plate), foot.css (.social), locale.css when the region picker is there.
+   ───────────────────────────────────────────────────────────────────────────────────────────────────────────── */
+
+.menu { position: fixed; inset: 0; z-index: 40; }
+.menu[hidden] { display: none; }
+/* the dimming reaches under the browser's own bars (Safari takes its colour for them) */
+.menu-scrim { position: absolute; inset: -240px 0; background: var(--scrim-80); opacity: 0; transition: opacity var(--duration-base, .2s); }
+.menu.is-open .menu-scrim { opacity: 1; }
+html.header-menu-on .menu-scrim { touch-action: none; }
+/* the page stays still under the open menu */
+html.header-menu-on, html.header-menu-on body { overflow: hidden; overscroll-behavior: none; }
+
+/* THE CARD — 4 from every edge, under the notch and over the home bar */
+.menu-sheet { position: absolute; top: max(var(--space-4), env(safe-area-inset-top)); bottom: max(var(--space-4), env(safe-area-inset-bottom));
+  left: var(--space-4); width: calc(100% - 2 * var(--space-4)); box-sizing: border-box;
+  display: flex; flex-direction: column; gap: var(--space-4); padding: 0; overflow: hidden;
+  border-radius: var(--radius-24); background: var(--fixed-white); box-shadow: 0 24px 64px var(--fixed-ink-16);
+  opacity: 0; transform: translateY(calc(var(--space-8) * -1));
+  transition: opacity var(--duration-base, .2s), transform var(--duration-slow, .5s) var(--ease-emphasized, ease); }
+.menu.is-open .menu-sheet { opacity: 1; transform: none; transition: opacity var(--duration-slow, 280ms) var(--ease-standard, ease); }
+.menu a, .menu button { -webkit-tap-highlight-color: transparent; }
+
+/* its ✕ */
+.menu .menu-x { position: absolute; top: var(--space-12); right: var(--space-12); z-index: 3; width: var(--number-40); height: var(--number-40);
+  border-radius: 50%; background: var(--tile); color: var(--ink); }
+.menu .menu-x:is(:hover, :active):not(:disabled) { background: var(--tile); }
+
+/* the column that scrolls */
+.menu-main { display: flex; flex-direction: column; flex: 1 1 auto; justify-content: flex-start; gap: 0; min-height: 0;
+  padding: var(--space-16) var(--space-24) var(--space-24); box-sizing: border-box; align-content: start;
+  overflow-y: auto; overscroll-behavior: contain; touch-action: pan-y; -webkit-overflow-scrolling: touch;
+  transition: transform .45s var(--ease-emphasized, cubic-bezier(.2, 0, 0, 1)); }
+/* the blocks, the kit's hairline between them */
+.menu-isle { flex: none; padding: var(--space-16) 0; }
+.menu-isle + .menu-isle { border-top: var(--hairline, 1px) solid var(--rule); }
+.menu-isle.is-links { padding-top: 0; }
+.menu-isle.is-fold { position: relative; z-index: 3; padding-block: var(--space-8); }
+/* a select open in the region's fold hangs out of it */
+.menu-isle.is-fold:has(.select-list:not([hidden])),
+.menu-isle.is-fold:has(.select-list:not([hidden])) :is(.menu-acc, .panel-fold, .panel-fold > .panel-body) { overflow: visible; }
+
+/* THE SECTIONS — centred, the one on the screen on a light plate */
+.menu-links { display: flex; flex-direction: column; }
+.menu-links > a { display: flex; align-items: center; justify-content: center; align-self: center; gap: var(--space-4);
+  min-height: 48px; padding-inline: var(--space-20, 20px); border-radius: var(--radius-pill);
+  color: var(--ink); text-decoration: none; font-size: var(--text-20, 20px); font-weight: var(--weight-semibold, 600); }
+.menu-links > a[aria-current="true"] { background: var(--tile); }
+
+/* A FOLD — the documents, the region: the kit's line plate without its plate, the name centred, the plus at the right */
+.menu .menu-acc.plate.is-line, .menu .menu-acc.plate.is-line:has(> .panel-title:hover) { background: none; box-shadow: none; border: 0; }
+.menu .menu-acc > .panel-title { position: relative; display: flex; align-items: center; justify-content: center; width: 100%; min-height: 48px;
+  margin: 0; padding: 0 var(--space-40, 40px); border-radius: 0; background: none; color: var(--ink); }
+.menu .menu-acc > .panel-title:hover { background: none; color: var(--ink); }
+.menu-acc-name { display: flex; flex-direction: column; align-items: center; gap: 2px; text-align: center; }
+.menu-acc-name > b { font-size: var(--text-20, 20px); font-weight: var(--weight-semibold, 600); color: var(--ink); }
+.menu .menu-acc-sign { position: absolute; right: 0; top: 50%; margin-top: -12px; width: 24px; height: 24px; color: var(--ink);
+  transition: transform var(--duration-base, .2s) var(--ease-standard, ease); }
+.menu-acc .panel-fold > * > :first-child { margin-top: var(--space-8); }
+.menu .locale-code { text-transform: uppercase; }
+/* the documents in their fold — the page being read in ink on a light plate */
+.menu-docs { display: grid; justify-items: center; gap: var(--space-4); padding: 0 0 var(--space-16); }
+.menu-docs > a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 var(--space-16); border-radius: var(--radius-pill);
+  color: var(--ink-muted); text-decoration: none; font-size: var(--text-16, 16px); font-weight: var(--weight-medium); }
+.menu-docs > a[aria-current="page"] { color: var(--ink); background: var(--tile-hover, var(--fixed-black-06)); }
+
+/* THE NUMBER AND THE MESSENGERS — one row, centred: the number on a light plate with its phone in a white circle, the
+   messengers in their own colours; the social icons under it on light-grey circles */
+.menu-contact { display: flex; flex-direction: row; align-items: center; justify-content: center; gap: var(--space-8); }
+.menu-tel { display: flex; flex: 0 1 auto; align-items: center; gap: var(--space-12); min-height: 40px;
+  padding: var(--space-4) var(--space-16) var(--space-4) var(--space-4); border-radius: var(--radius-pill); background: var(--tile);
+  color: var(--ink); text-decoration: none; font-size: var(--text-16, 16px); font-weight: var(--weight-semibold, 600); }
+.menu-tel svg { order: 1; box-sizing: content-box; width: 20px; height: 20px; padding: 10px; border-radius: 50%; background: var(--fixed-white); }
+.menu-tel .menu-tel-num { order: 2; max-width: none; margin: 0; opacity: 1; white-space: nowrap; font-size: var(--text-14, 14px); font-weight: var(--weight-semibold, 600); }   /* over the page's own rules for the number it copied */
+.menu-msg { display: flex; gap: var(--space-8); padding: 0; }
+.menu-msg a { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; color: var(--fixed-white); text-decoration: none; }
+.menu-msg a:is(:hover, :active, :focus) { filter: none; opacity: 1; }
+.menu-msg a svg { width: 22px; height: 22px; }
+.menu-msg a.is-viber { background: var(--brand-viber); }
+.menu-msg a.is-telegram { background: var(--brand-telegram); }
+.menu-msg a.is-whatsapp { background: var(--brand-whatsapp); }
+.menu .menu-social { justify-content: center; align-items: center; gap: var(--space-8); min-height: 40px; margin: var(--space-12) 0 0; }
+.menu .menu-social a { width: 40px; height: 40px; border-radius: 50%; background: #F2F3F2; }
+.menu .menu-social svg { width: 20px; height: 20px; }
+.menu .menu-social .knockout { fill: #F2F3F2; }
+
+/* THE LINES COME IN one after another as it opens (menu.js numbers them: --k) */
+.menu-row { opacity: 0; translate: 0 16px; transition: opacity .15s var(--ease-standard, ease), translate .15s var(--ease-standard, ease); }
+.menu.is-open .menu-row { opacity: 1; translate: none; transition: opacity .35s var(--ease-standard, ease), translate .45s var(--ease-emphasized, cubic-bezier(.2, 0, 0, 1));
+  transition-delay: calc(80ms + var(--k, 0) * 30ms); }
+
+@media (prefers-reduced-motion: reduce) {
+  .menu-scrim, .menu-sheet, .menu-main, .menu-main > * { transition: none; }
+  .menu-row, .menu.is-open .menu-row { translate: none; transition-delay: 0s; }
+}

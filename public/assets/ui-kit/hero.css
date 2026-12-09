@@ -1,0 +1,180 @@
+/* ─────────────────────────────────────────────────────────────────────────────
+   HERO — the first screen (2026-12-08, from the A1 landing — Michael 15:53: «hero секцию тоже перенесем в кит … 2 класса:
+   3D-секция … в десктопе и в мобайле; и эта же секция, если там будут обычные картинки»). Behaviour: hero.js.
+
+   Always the whole window. Two kinds:
+
+   .sec-hero.is-2d     pictures — one, or several that change with the steps (dots, a swipe; .is-autoplay — round by itself every
+                       5 s, data-autoplay="ms" another pace; paused by a hand, a hidden tab, reduced motion)
+                       and the kit's words on them: a title, a body, buttons. Where the words stand:
+                         (default)            in the middle
+                         .is-bottom           at the foot, centred
+                         .is-start            on the left, in the middle of the height
+                         .is-start.is-bottom  on the left, at the foot
+   .sec-hero.is-3d     the frame of a 3D scene; the scene itself is the page's (.hero-stage stays empty in the kit — the A1
+                       landing's turn.js / m3d.js put their stage in it and listen to the steps):
+                         phone, tablet, a touch screen — a light plate, the dots and the step's words on top, the stage under
+                           them; the steps change with a swipe, the dots, the arrow keys
+                         a computer (from 1280, a mouse) — the stage stands still the window tall while the steps go by,
+                           one screen each: each step's words stop in the middle of the window, the title coming in line by
+                           line (data-mode="swipe" keeps the plate on a computer too)
+                       the steps tell the scene where it is: «hero-step» (detail.i, detail.from) when the step changes and,
+                       on a computer, «hero-progress» (detail.p — the step and the share of it scrolled, 0 … n−1) as it scrolls
+
+   <section class="sec sec-hero is-2d is-start is-bottom" data-autoplay="5000">
+     <div class="hero-frame">
+       <div class="hero-media"><img class="hero-pic" src="…" alt="…"> <img class="hero-pic is-contain" …></div>   (2D)
+       <div class="hero-stage"></div>                                                                          (3D)
+       <div class="hero-head">
+         <div class="hero-steps">
+           <div class="hero-step" data-tone="dark"><h2 class="t-h1">…</h2><p class="t-lead">…</p><div class="sec-actions">…</div></div>
+           …
+         </div>
+       </div>
+     </div>
+   </section>
+   .has-dot-plate puts the dots on a frost pill (the A1 landing's phone 3D); .has-one-line keeps each step's title on one line, one
+   size for all (hero.js). --hero-h: the frame's window height (a page that freezes it for in-app browsers sets it). A step's data-tone="dark" / "light" sets the ground under its words (the section's own data-tone for all of them); a
+   picture with .is-contain is a render on a clear ground (no shade under the words). On a computer (3D) a step's
+   data-side="left" / "right" puts its words on that side, data-place="bottom" at the foot, centred.
+
+   .sec-text.is-hero   THE TITLE OVER THE 3D ON A COMPUTER, and only there (the A1 landing's #hero; Michael 2026-12-08 16:13: «это
+                       работает исключительно в 3D Hero, исключительно на десктопе … иначе дубль»): the slogan (.t-display), the
+                       line that says what it is (the page's H1), a price (.hero-price), buttons — right before a .sec-hero.is-3d;
+                       on a computer the hero's first step is then its words' place (no words of its own: the stage turns from
+                       there), on a phone and a tablet the section is not shown — the first step on the plate says it.
+                       A page's own 3D (not the kit's .sec-hero) marks its section .is-hero-3d to stand in for it.
+                       The intro: hero.js gives .is-intro after its script runs; a page that wants it from the first paint sets
+                       html.is-hero-intro in its head (the A1 landing does, with its own intro), and hero.js lifts it when done.
+   ───────────────────────────────────────────────────────────────────────────── */
+
+.sec.sec-hero { --hero-inset: var(--grid-margin); --hero-radius: var(--radius-32); --hero-plate: #F4F5F6;
+  display: block; position: relative; overflow: visible; padding: 0; background: none; }   /* not the kit's section grid: the frame is the sheet */
+@media (min-width: 1024px) { .sec.sec-hero { --hero-radius: var(--radius-40); } }
+
+/* the frame: the window less the grid's margin round it, rounded as every banner's sheet */
+.hero-frame { position: relative; isolation: isolate; overflow: hidden; outline: none;
+  height: calc(var(--hero-h, 100svh) - 2 * var(--hero-inset)); margin: var(--hero-inset); border-radius: var(--hero-radius);
+  background: var(--black-800); color: var(--fixed-paper); }
+.sec-hero.is-3d { --hero-plate: var(--black-900, #F3F4F4); --hero-slide: 120px; }   /* the A1 landing's phone plate (2026-12-03 23:29) */
+.sec-hero.is-3d .hero-frame { background: var(--hero-plate); color: var(--fixed-ink); touch-action: pan-y; transition: background-color .6s var(--ease-standard); }
+.sec-hero.is-3d:not(.is-scroll) .hero-frame::after { content: ''; position: absolute; inset: 0; z-index: 3; border-radius: inherit; pointer-events: none;
+  box-shadow: inset 0 0 0 var(--hairline, 1px) var(--tile-edge, #EDEEEF); }   /* the plate's hairline, as a .fig-card's */
+.sec-hero.is-3d.is-dark .hero-frame::after { box-shadow: none; }
+.sec-hero.is-3d.is-dark .hero-frame { background: var(--fixed-ink); color: var(--fixed-paper); }
+.sec-hero.is-2d.is-light .hero-frame { color: var(--fixed-ink); }
+
+/* the pictures: one on at a time, crossfading */
+.hero-media { position: absolute; inset: 0; z-index: 0; }
+.hero-media > :is(img, video, picture) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;
+  opacity: 0; transition: opacity .8s var(--ease-standard); }
+.hero-media > :only-child, .hero-media > .is-on { opacity: 1; }
+.hero-media > .is-contain { object-fit: contain; padding: 22% 10% 18%; background: var(--hero-plate); }
+/* a shade under the words, where they stand — not on a render on a clear ground */
+.sec-hero.is-2d .hero-frame::after { content: ''; position: absolute; inset: 0; z-index: 1; pointer-events: none;
+  background: var(--fixed-black-28, rgba(0, 0, 0, .28)); transition: opacity .6s var(--ease-standard); }
+.sec-hero.is-2d.is-bottom .hero-frame::after { background: linear-gradient(to top, rgba(0, 0, 0, .5), transparent 55%); }
+.sec-hero.is-2d.is-start:not(.is-bottom) .hero-frame::after { background: linear-gradient(to right, rgba(0, 0, 0, .45), transparent 65%); }
+.sec-hero.is-2d.is-light .hero-frame::after { opacity: 0; }
+
+.hero-stage { position: absolute; inset: 0; z-index: 1; }
+
+/* the words */
+.hero-head { position: absolute; inset: 0; z-index: 2; pointer-events: none; display: grid; align-content: center; justify-items: center;
+  row-gap: var(--space-16); text-align: center;
+  padding: calc(var(--bar-max, 56px) + var(--space-24)) var(--grid-margin) calc(var(--space-24) + var(--space-48)); }
+.hero-head :is(a, button, input, select, label) { pointer-events: auto; }
+.sec-hero.is-bottom .hero-head { align-content: end; }
+.sec-hero.is-start .hero-head { justify-items: start; text-align: left; }
+.sec-hero.is-start .sec-actions { justify-content: flex-start; }
+.sec-hero.is-3d .hero-head { align-content: start; row-gap: var(--space-12); padding: calc(env(safe-area-inset-top) + var(--bar-max, 56px) + var(--space-40)) var(--space-24) 0; }
+@media (min-width: 768px) { .hero-head { padding-inline: calc(var(--grid-margin) + var(--space-40)); } }
+
+.hero-steps { display: grid; grid-template-areas: 's'; justify-items: inherit; width: 100%; }
+.hero-step { grid-area: s; display: grid; justify-items: inherit; align-content: start; row-gap: var(--space-16);
+  opacity: 0; translate: var(--from, 40px) 0; pointer-events: none;
+  transition: opacity .45s var(--ease-standard), translate .6s var(--ease-standard); }
+.hero-step:only-child, .hero-step.is-on { opacity: 1; translate: 0 0; pointer-events: auto; }
+.hero-step.is-off { translate: var(--to, -40px) 0; }
+.hero-step > * { margin: 0; color: inherit; }
+.hero-step > .t-lead { max-width: 40ch; color: inherit; opacity: .8; }
+.sec-hero.is-3d .hero-step > .t-lead { max-width: 32ch; opacity: 1; color: var(--ink-muted, rgba(17, 18, 17, .6)); font-size: var(--type-body, 16px); line-height: var(--leading-relaxed, 1.5); }
+.sec-hero.is-3d.is-dark .hero-step > .t-lead { color: var(--fixed-paper-70, rgba(252, 255, 254, .7)); }
+/* a 3D plate's title: 40 (not the poster's display size); .has-one-line keeps every step's title on one line, one size for them all —
+   hero.js sets --hero-t so the longest fits the head */
+.sec-hero.is-3d .hero-step > .t-display { font-size: var(--hero-t, var(--text-40, 40px)); line-height: 1.1; }
+.sec-hero.has-one-line .hero-step > .t-display { white-space: nowrap; }
+.sec-hero.is-3d .hero-step { transition: opacity .45s var(--ease-standard), translate .6s cubic-bezier(.16, 1, .3, 1); }
+@media (prefers-reduced-motion: reduce) { .sec-hero.is-3d .hero-step { transition: none; } }
+@media (min-width: 768px) and (max-width: 1279px) { .sec-hero.is-3d .hero-step > .t-lead { max-width: 46ch; } }
+.hero-step .sec-actions { margin-top: var(--space-8); }
+.sec-hero:not(.is-start) .hero-step .sec-actions { justify-content: center; }
+
+/* the dots: at the foot on pictures, over the title on a 3D plate */
+.sec-hero { --hero-bar: calc(var(--space-24) + 56px); }   /* measured: the bar 56 tall, 24 over the window's foot from 768 */   /* the bottom bar's top over the window's foot: the dots and the words keep clear of it */
+@media (max-width: 767px) { .sec-hero { --hero-bar: calc(max(var(--space-12), env(safe-area-inset-bottom)) + 16px + 56px); } }
+.sec-hero.is-2d .hero-head { padding-bottom: calc(var(--hero-bar) + var(--space-64) - var(--hero-inset) + 24px + var(--space-24)); }   /* the words at the foot over the dots */
+.hero-dots { position: absolute; z-index: 3; left: 0; right: 0; width: max-content; margin-inline: auto; bottom: calc(var(--hero-bar) + var(--space-64) - var(--space-4) - var(--hero-inset));   /* 64 over the bottom bar (17:52); centred by margins: the intro's rise (translate) cannot move it sideways */ display: flex; gap: var(--space-8);
+  padding: var(--space-8) var(--space-12); border-radius: 999px; color: inherit; }
+.sec-hero.is-3d .hero-dots { position: static; margin: 0 0 var(--space-12); justify-self: center; pointer-events: auto; }
+/* THE DOTS ON A PLATE (2026-12-08 18:05, from the A1 landing's #m3d): `.has-dot-plate` on the section — a frost pill under the dots,
+   light on a light ground, dark on a photograph and on the dark; without the class the dots stand bare */
+.sec-hero.has-dot-plate .hero-dots { border-radius: var(--radius-pill, 999px); background-color: rgba(252, 255, 254, .56);
+  -webkit-backdrop-filter: var(--frost-blur, blur(24px) saturate(120%)); backdrop-filter: var(--frost-blur, blur(24px) saturate(120%));
+  box-shadow: inset 0 0 0 1px var(--fixed-ink-06, rgba(17, 18, 17, .06)); transition: background-color .8s var(--ease-standard); }
+.sec-hero.has-dot-plate:is(.is-dark, .is-2d:not(.is-light)) .hero-dots { background-color: rgba(30, 32, 32, .72); box-shadow: inset 0 0 0 1px var(--fixed-paper-10, rgba(252, 255, 254, .1)); }
+.hero-dot { width: 8px; height: 8px; padding: 0; border: 0; border-radius: 999px; color: inherit; background: currentColor; opacity: .3; cursor: pointer;
+  transition: width var(--duration-slow) var(--ease-standard), opacity var(--duration-slow) var(--ease-standard); }
+.hero-dot.is-on { width: 24px; opacity: 1; }
+.hero-dot:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+
+@media (prefers-reduced-motion: reduce) { .hero-step, .hero-media > *, .hero-dot { transition: none; } }
+
+/* ── A 3D ON A COMPUTER (hero.js .is-scroll) ── the stage the window tall stands still; the steps (moved out of the frame into
+   .hero-scroll) go by over it, one and a half windows each; each step's words (.hero-card) stop in the middle of the window
+   while their step passes and show only for the step at the middle (.is-in) — title, body, button in turn */
+.sec-hero.is-scroll { --step-h: 145svh; }
+.sec-hero.is-scroll .hero-frame { position: sticky; top: 0; height: 100svh; margin: 0; border-radius: 0; background: transparent; color: var(--ink); }
+.sec-hero.is-scroll.is-dark .hero-frame { color: var(--fixed-paper); }
+.sec-hero.is-scroll .hero-head { display: none; }
+.hero-scroll { position: relative; z-index: 2; margin-top: -100svh; pointer-events: none; color: var(--ink); }
+.sec-hero.is-dark .hero-scroll { color: var(--fixed-paper); }
+.hero-scroll > .hero-step { min-height: var(--step-h); opacity: 1; translate: none; transition: none; pointer-events: none;
+  display: grid; align-content: start; padding-inline: var(--grid-margin); }
+.hero-card { position: sticky; top: calc(50svh - var(--ch, 240px) / 2); display: grid; row-gap: var(--space-16); width: min(100%, 520px);
+  justify-self: start; justify-items: start; text-align: left; pointer-events: auto; margin-left: 6vw; }
+.hero-step[data-side="right"] > .hero-card { justify-self: end; margin-left: 0; margin-right: 6vw; }
+.hero-step[data-place="bottom"] { align-content: end; padding-bottom: var(--space-64); }
+.hero-step[data-place="bottom"] > .hero-card { position: static; justify-self: center; justify-items: center; text-align: center; margin: 0; }
+.hero-card > * { margin: 0; color: inherit; opacity: 0; transform: translate3d(0, 24px, 0);
+  transition: opacity .6s var(--ease-standard), transform .8s var(--ease-standard); }
+.hero-card > .t-lead { opacity: 0; }
+.hero-step.is-in > .hero-card > * { opacity: 1; transform: none; }
+.hero-step.is-in > .hero-card > .t-lead { opacity: .66; }
+.hero-step.is-in > .hero-card > :nth-child(2) { transition-delay: calc(var(--lines, 1) * .15s + .25s); }
+.hero-scroll > .hero-step[data-hide] > .hero-card { visibility: hidden; }   /* the title section's step: its words are over the hero */
+.hero-step.is-in > .hero-card > :nth-child(3) { transition-delay: calc(var(--lines, 1) * .15s + .75s); }
+/* the title line by line (hero.js cuts it into the lines it is laid out in) */
+.hero-card > .has-lines { opacity: 1; transform: none; transition: none; }
+.has-lines > .hero-ln { display: block; opacity: 0; transform: translate3d(0, 24px, 0);
+  transition: opacity .6s var(--ease-standard), transform .8s var(--ease-standard); }
+.hero-step.is-in .has-lines > .hero-ln { opacity: 1; transform: none; transition-delay: calc(var(--i, 0) * .15s); }
+@media (prefers-reduced-motion: reduce) { .hero-card > *, .has-lines > .hero-ln { opacity: 1 !important; transform: none; transition: none; } }
+
+/* ── THE TITLE OVER THE 3D (the A1 landing's #hero) ── a computer's, before a 3D hero only */
+.sec-text.is-hero:not(:has(+ :is(.sec-hero.is-3d, .is-hero-3d))) { display: none; }
+@media (max-width: 1279px), (hover: none) and (pointer: coarse) { .sec-text.is-hero { display: none; } }
+.sec.sec-text.is-hero { padding-top: calc(var(--bar-max, 56px) + var(--space-64)); padding-bottom: var(--space-24); }
+.sec-text.is-hero > .t-display { margin: 0; font-size: var(--text-56, 56px); }   /* a slogan over the scene, not a poster */
+.sec-text.is-hero > h1 { font-weight: inherit; }   /* the page's H1 may be the body line: it keeps the body's look */
+.hero-price { margin: 0; color: var(--ink); font-size: var(--text-20, 20px); }
+/* a first visit: the words come in one after another (hero.js .is-intro, only at the top of the page, not with reduced motion) */
+@keyframes kit-hero-in { from { translate: 0 40px; opacity: 0; } to { translate: 0 0; opacity: 1; } }
+.is-intro { --intro-ease: cubic-bezier(.16, 1, .3, 1); }
+:is(.sec-text.is-hero.is-intro, html.is-hero-intro .sec-text.is-hero) > .t-display .hero-w { display: inline-block; animation: kit-hero-in 1.1s var(--intro-ease) calc(.3s + var(--i, 0) * .09s) backwards; }
+:is(.sec-text.is-hero.is-intro, html.is-hero-intro .sec-text.is-hero) > :nth-child(2) { animation: kit-hero-in 1.2s var(--intro-ease) .45s backwards; }
+:is(.sec-text.is-hero.is-intro, html.is-hero-intro .sec-text.is-hero) > :nth-child(3) { animation: kit-hero-in 1.2s var(--intro-ease) .6s backwards; }
+:is(.sec-text.is-hero.is-intro, html.is-hero-intro .sec-text.is-hero) > :nth-child(4) { animation: kit-hero-in 1.2s var(--intro-ease) .75s backwards; }
+.sec-hero.is-intro :is(.hero-step.is-on, .hero-step:only-child) > :first-child .hero-w { display: inline-block; animation: kit-hero-in 1.1s var(--intro-ease) calc(.3s + var(--i, 0) * .09s) backwards; }
+.sec-hero.is-intro :is(.hero-step.is-on, .hero-step:only-child) > :not(:first-child) { animation: kit-hero-in 1.2s var(--intro-ease) .45s backwards; }
+.sec-hero.is-intro .hero-dots { animation: kit-hero-in 1.2s var(--intro-ease) .75s backwards; }

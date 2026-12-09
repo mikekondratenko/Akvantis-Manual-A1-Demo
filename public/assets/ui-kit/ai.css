@@ -1,0 +1,238 @@
+/* ═══ AI — AQUA, the AI assistant (2026-12-08, from the A1 landing; Michael 09:57: «AI-ассистент — сама капля, окно с чатом, логотип
+   Aqua — в кит; отдельный класс в bottom-баре: включать и отключать каплю») ═══ ai.js builds them (KitAI.init):
+     .ai-drop        the drop: a liquid-glass drop drawn by a small WebGL shader; in the window's bottom right corner on a computer, in the
+                     bottom row's last place (.island-drop, islands.css) up to 1279 and on a touch screen
+     .ai-chat        the chat: a white sheet with a shimmering hairline, the drop in its head (.ai-chat-orb), the logo (.ai-chat-logo),
+                     the talk (.ai-chat-log, .ai-chat-msg), starter questions (.ai-chat-chips), cards (.ai-chat-cards), the contacts
+                     (.ai-chat-contacts) and the line to ask in (.ai-chat-in); .ai-chat-dim darkens the page under it on a phone and a tablet
+     html.no-ai      THE OPTION: no AI — the drop and the chat off, the bottom row closes up without the drop's plate
+   States: body.ai-chat-on (the chat open), body.ai-drop-dark (a dark ground under the drop: it eases to solid), .ai-drop.is-open,
+   .is-lifted (out of the row while the chat is open), .ai-chat.is-in, .is-talking. Size: --ai-drop (72). */
+:root { --ai-drop: 72px; }
+html.no-ai .ai-chat-dim { display: none; }
+
+/* ── THE CHAT (from the A1 landing's #chat) ──
+   One place for the chat panel: its head, the log of messages, the suggested questions (chips), the product cards an answer
+   brings, the contacts and the input. Gathered here 2026-12-05 from the places it grew in, the cascade unchanged (each rule's note
+   kept above it; the history is in git). What the drop itself does while the chat is open (body.ai-chat-on) lives in #bar. */
+
+.ai-chat-dim { display: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .ai-drop, .ai-chat { transition: none; }
+}
+
+@media all {
+  .ai-chat { position: fixed; z-index: 22;   /* above the blob with room (2026-11-25 20:37, Michael: it covered it) */
+    width: 380px; height: min(560px, calc(100dvh - 220px)); display: flex; flex-direction: column; overflow: hidden;
+    background: var(--fixed-white); border-radius: 28px; box-shadow: 0 24px 64px var(--fixed-ink-16), 0 2px 8px var(--fixed-ink-06); isolation: isolate; }
+  .ai-chat::before { content: ''; position: absolute; inset: 0; z-index: -1; border-radius: inherit; pointer-events: none;
+    background: conic-gradient(from var(--ai-chat-a, 0deg), #B9E6FF, #E9C8FF, #FFD9C2, #C9F5E4, #B9E6FF);
+    -webkit-mask: linear-gradient(var(--fixed-black) 0 0) content-box, linear-gradient(var(--fixed-black) 0 0); -webkit-mask-composite: xor; mask-composite: exclude; animation: ai-chat-spin 8s linear infinite; }
+  .ai-chat[hidden] { display: flex; pointer-events: none; visibility: hidden; }
+  .ai-chat-head { display: flex; align-items: center; }
+  .ai-chat-orb { flex: none; }
+  .ai-chat-who { display: grid; gap: 1px; }
+  .ai-chat-who b { font-weight: 600; -webkit-background-clip: text; }
+  .ai-chat-who span { font-size: 12px; color: var(--ink-faint); }
+  .ai-chat-x { display: grid; place-items: center; width: 32px; height: 32px; padding: 0; border: 0; border-radius: 50%; background: #F2F3F2; color: var(--ink); cursor: pointer; }
+  .ai-chat-x svg { width: 16px; height: 16px; }
+  .ai-chat-log { flex: 1; overflow-y: auto; overscroll-behavior: contain; padding: 6px 16px 8px; display: flex; flex-direction: column; gap: 8px; scrollbar-width: thin; }
+  .ai-chat-msg { max-width: 86%; padding: 10px 14px; font-size: 14px; line-height: 1.45; white-space: pre-wrap; animation: ai-chat-in .35s var(--ease-emphasized, ease) both; }
+  .ai-chat-msg.is-ai { align-self: flex-start; background: #F4F6F8; color: var(--ink); border-radius: 18px 18px 18px 6px; }
+  .ai-chat-msg.is-me { align-self: flex-end; background: var(--fixed-ink); color: var(--fixed-white); border-radius: 18px 18px 6px 18px; }
+  .ai-chat-msg.is-typing { display: flex; gap: 4px; padding: 14px; }
+  .ai-chat-msg a { color: inherit; font-weight: 600; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+  .ai-chat-cards { align-self: stretch; display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; padding: 2px 0 4px; animation: ai-chat-in .35s var(--ease-emphasized, ease) both; }
+  .ai-chat-cards::-webkit-scrollbar { display: none; }
+  .ai-chat-card { flex: 0 0 112px; display: flex; flex-direction: column; gap: 2px; padding: 6px 6px 10px; border-radius: 16px; background: #F4F6F8; color: var(--ink); text-decoration: none; font-size: 12px; line-height: 1.3; transition: background .2s; }
+  .ai-chat-card:hover { background: #E9EDF1; }
+  .ai-chat-card img { width: 100%; aspect-ratio: 1; object-fit: contain; margin-bottom: 4px; }
+  .ai-chat-card b { font-weight: 600; padding: 0 4px; }
+  .ai-chat-card .sec-lockup svg { display: block; height: 11px; width: auto; margin: 2px 0; }
+  .ai-chat-card span { padding: 0 4px; color: var(--ink-muted, #5C5E5C); }
+  .ai-chat-msg.is-typing i { width: 6px; height: 6px; border-radius: 50%; background: linear-gradient(135deg, #8FD3FF, #C9A6FF); animation: ai-chat-dot 1s ease-in-out infinite; }
+  .ai-chat-msg.is-typing i:nth-child(2) { animation-delay: .15s; }
+  .ai-chat-msg.is-typing i:nth-child(3) { animation-delay: .3s; }
+  .ai-chat-chips { display: flex; flex-wrap: wrap; gap: 6px; padding: 0 16px 10px; }
+  .ai-chat-chips[hidden] { display: none; }
+  .ai-chat-chips button { border: 1px solid var(--fixed-ink-12); background: var(--fixed-white); border-radius: 999px; padding: 7px 12px; font: inherit; font-size: 13px; color: var(--ink); cursor: pointer; }
+  .ai-chat-chips button:hover { border-color: var(--fixed-ink-28); }
+  .ai-chat-in { display: flex; align-items: center; gap: 8px; margin: 0 12px 12px; padding: 6px 6px 6px 16px; border-radius: 999px; background: #F4F6F8; }
+  .ai-chat-in input { flex: 1; min-width: 0; border: 0; background: none; font: inherit; font-size: 14px; color: var(--ink); outline: none; height: 36px; }
+  .ai-chat-in button { display: grid; place-items: center; width: 36px; height: 36px; padding: 0; border: 0; border-radius: 50%; background: var(--fixed-ink); color: var(--fixed-white); cursor: pointer; }
+  .ai-chat-in button:disabled { opacity: .35; cursor: default; }
+  .ai-chat-in button svg { width: 18px; height: 18px; }
+  .ai-chat-head { position: relative; flex-direction: column; justify-content: center; gap: 2px; padding: 10px 16px 6px; text-align: center; }
+  .ai-chat-orb { width: 200px; height: 200px; margin: -26px 0 -6px; }
+  .ai-chat-who { flex: none; justify-items: center; }
+  .ai-chat-x { position: absolute; top: 14px; right: 14px; }
+  /* the logo and the line 24 lower, under the bigger drop (2026-11-29 20:19, Michael) */
+  .ai-chat { height: min(600px, calc(100dvh - 160px)); }
+  .ai-chat-msg.is-intro { align-self: center; max-width: 92%; background: none; padding: 2px 8px 6px; text-align: center; color: var(--ink-muted, #5C5E5C); }
+  .ai-chat-who b { font-size: 18px; letter-spacing: .04em; background: none; -webkit-background-clip: initial; background-clip: initial; color: inherit; line-height: 0; }
+  .ai-chat-logo { display: block; width: 96px; height: auto; margin: 2px auto 4px; }
+  .ai-chat-orb { visibility: hidden; }
+  .ai-chat-chips { justify-content: flex-start; flex-direction: column; align-items: flex-start; }
+  .ai-chat :is(.ai-chat-who, .ai-chat-log, .ai-chat-chips, .ai-chat-in, .ai-chat-x) { opacity: 0; transform: translateY(10px); transition: opacity .15s, transform .15s; }
+  .ai-chat.is-in :is(.ai-chat-who, .ai-chat-log, .ai-chat-chips, .ai-chat-in, .ai-chat-x) { opacity: 1; transform: none;
+    transition: opacity .4s var(--ease-standard, ease), transform .5s var(--ease-emphasized, cubic-bezier(.2, 0, 0, 1)); transition-delay: calc(var(--in, 0) * 70ms); }
+  .ai-chat.is-talking .ai-chat-who span { display: none; }
+  /* it grows from its own centre, not from the corner (21:48, Michael) */
+  .ai-chat-log.is-cut { -webkit-mask-image: linear-gradient(to bottom, transparent 0, var(--fixed-black) 36px); mask-image: linear-gradient(to bottom, transparent 0, var(--fixed-black) 36px); }
+  .ai-chat::before { padding: 1.5px; }
+  .ai-chat-contacts { align-self: flex-start; display: flex; align-items: center; gap: 6px; animation: ai-chat-in .35s var(--ease-emphasized, ease) both; }
+  .ai-chat-contacts a { display: grid; place-items: center; height: 40px; border-radius: 999px; background: #F4F6F8; color: var(--ink); text-decoration: none; transition: background .2s, color .2s; }
+  .ai-chat-contacts .ai-chat-tel { padding: 0 16px; font-size: 14px; font-weight: 600; }
+  .ai-chat-contacts .ai-chat-tel:hover { background: #E9EDF1; }
+  .ai-chat-contacts a:not(.ai-chat-tel) { width: 40px; }
+  .ai-chat-contacts svg { display: block; width: 22px; height: 22px; }
+  .ai-chat-contacts a.is-viber:is(:hover, :focus-visible) { background: var(--brand-viber); color: var(--fixed-white); }
+  .ai-chat-contacts a.is-telegram:is(:hover, :focus-visible) { background: var(--brand-telegram); color: var(--fixed-white); }
+  .ai-chat-contacts a.is-whatsapp:is(:hover, :focus-visible) { background: var(--brand-whatsapp); color: var(--fixed-white); }
+  .ai-chat-log > * { flex-shrink: 0; }
+  .ai-chat-card, .ai-chat-card:hover { background: none; padding: 0; }
+  .ai-chat-card:hover img { transform: scale(1.04); }
+  .ai-chat-card img { background: none; border-radius: 0; transition: transform .3s var(--ease-emphasized, ease); }
+  .ai-chat-card b, .ai-chat-card span { padding: 0; }
+}
+
+.ai-chat-card { text-align: center; align-items: center; }
+
+/* the chat's product cards: words centred under the picture (2026-11-26 00:39, Michael) */
+
+.ai-chat-card .sec-lockup svg { margin-inline: auto; }
+
+@media (prefers-reduced-motion: reduce) {
+  .ai-chat::before, .ai-chat-msg, .ai-chat-msg.is-typing i { animation: none; }
+  .ai-chat :is(.ai-chat-who, .ai-chat-log, .ai-chat-chips, .ai-chat-in, .ai-chat-x) { transform: none; transition: none; }
+}
+
+@media all {
+  .ai-chat-in button svg { transform: rotate(-90deg); }
+  .ai-chat { right: max(12px, env(safe-area-inset-right)); bottom: max(8px, env(safe-area-inset-bottom)); height: min(640px, calc(100dvh - 96px)); transform-origin: 100% 100%; transition: opacity .3s var(--ease-standard, ease), transform .5s var(--ease-emphasized, cubic-bezier(.2, 0, 0, 1)); }
+  /* only once something is scrolled under the head (22:14) */
+  .ai-chat[hidden] { transform: scale(.08); opacity: 0; transition: opacity .25s var(--ease-standard, ease) .05s, transform .35s var(--ease-emphasized-accelerate, cubic-bezier(.3, 0, .8, .15)), visibility 0s .4s; }
+}
+
+@media (max-width: 767px) {
+  /* the open phone row takes the place */
+  .ai-chat { left: max(12px, env(safe-area-inset-left)); right: max(12px, env(safe-area-inset-right)); width: auto;
+    bottom: calc(max(var(--space-12), env(safe-area-inset-bottom)) + 16px + 56px + 12px); height: min(560px, calc(100dvh - 180px)); transform-origin: 85% 100%; }
+}
+
+@media (max-width: 1279px), (hover: none) and (pointer: coarse) {
+  .ai-chat-dim { display: block; position: fixed; inset: 0; z-index: 21; pointer-events: none; opacity: 0; transition: opacity .4s var(--ease-standard, ease);
+    background: linear-gradient(180deg, var(--fixed-ink-20) 0%, var(--fixed-ink-50) 55%, var(--fixed-ink-70) 100%); }
+  body.ai-chat-on .ai-chat-dim { opacity: 1; pointer-events: auto; }
+  .ai-chat, .ai-chat[hidden] { transform-origin: 100% 100%; }
+}
+
+@media (min-width: 768px) and (max-width: 1279px), (min-width: 768px) and (hover: none) and (pointer: coarse) {
+  .ai-chat { left: auto; right: max(24px, env(safe-area-inset-right)); width: 400px; }
+}
+
+@media (max-width: 1279px), (hover: none) and (pointer: coarse) {
+  .ai-chat { z-index: 25; bottom: calc(max(var(--space-12), env(safe-area-inset-bottom)) + 16px);
+    height: min(640px, calc(100dvh - 96px - max(var(--space-12), env(safe-area-inset-bottom)) - 16px)); }
+}
+
+/* THE CHAT (2026-11-25, Michael: «futuristic, as if you talk to an AI; the blob in it; no phone and messengers») — a white sheet
+   (popups never frost) with a hairline that shimmers like the drop, the drop at the top, the talk, starter questions, a line to ask */
+@media all {
+  @property --ai-chat-a { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
+  @keyframes ai-chat-spin { to { --ai-chat-a: 360deg; } }
+  /* links and product cards in AQUA's answers (2026-11-25) */
+  @keyframes ai-chat-dot { 0%, 100% { transform: translateY(0); opacity: .5; } 50% { transform: translateY(-4px); opacity: 1; } }
+  @keyframes ai-chat-in { from { opacity: 0; transform: translateY(6px); } }
+}
+
+/* ── THE DROP (from the A1 landing's #bar) ── */
+.ai-drop { display: none; }
+.ai-drop[hidden] { display: none; }   /* until A (landing.js) */
+/* the blob's panel on D (a local copy only, landing.js «THE BLOB'S PANEL») */
+.ai-drop-pn { position: fixed; z-index: 60; right: 16px; top: 16px; width: 340px; max-height: calc(100dvh - 32px); overflow: auto; padding: 14px 16px;
+  background: var(--fixed-white); border-radius: 18px; box-shadow: 0 0 0 1px var(--fixed-ink-08), 0 16px 48px var(--fixed-ink-16); font-size: 12px; color: var(--fixed-ink); }
+.ai-drop-pn[hidden] { display: none; }
+.ai-drop-pn-h { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; font-size: 14px; }
+.ai-drop-pn-h button { border: 0; background: #F2F3F2; width: 26px; height: 26px; border-radius: 50%; cursor: pointer; font-size: 16px; line-height: 1; }
+.ai-drop-pn-looks button, .ai-drop-pn-f button { border: 1px solid var(--fixed-ink-14); background: var(--fixed-white); border-radius: 999px; padding: 6px 12px; cursor: pointer; font-size: 12px; }
+.ai-drop-pn-rows output { text-align: right; font-variant-numeric: tabular-nums; color: var(--fixed-ink-60); }
+.ai-drop-pn-looks, .ai-drop-pn-f { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
+.ai-drop-pn-rows label { display: grid; grid-template-columns: 112px 1fr 48px; align-items: center; gap: 8px; margin: 4px 0; }
+.ai-drop-pn p { margin: 4px 0 0; color: var(--fixed-ink-60); line-height: 1.4; }
+.ai-drop-pn-h { cursor: grab; user-select: none; -webkit-user-select: none; touch-action: none; margin: -14px -16px 10px; padding: 14px 16px 8px; }
+.ai-drop-pn.is-drag { box-shadow: 0 0 0 1px var(--fixed-ink-10), 0 24px 64px var(--fixed-ink-24); }
+.ai-drop-pn.is-drag .ai-drop-pn-h { cursor: grabbing; }
+@media all {
+  .ai-drop:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+  .ai-drop { transform-origin: 50% 50%; transition: transform .55s var(--ease-emphasized, cubic-bezier(.2, 0, 0, 1)); }
+  .ai-drop.is-open:hover, .ai-drop.is-open:active { transition: transform .55s var(--ease-emphasized, cubic-bezier(.2, 0, 0, 1)); }
+  .ai-drop { transform: translate(calc(var(--ai-drop) / 4), calc(var(--ai-drop) / 4)) scale(.667); }
+  /* at rest the drop's own size (--drop), the corner kept */
+  .ai-drop:hover { transform: translate(calc(var(--ai-drop) / 4), calc(var(--ai-drop) / 4)); }
+  .ai-drop:active { transform: translate(calc(var(--ai-drop) / 4), calc(var(--ai-drop) / 4)) scale(.96); }
+  .ai-drop.is-open::before { opacity: 0; }
+  body.ai-drop-dark .ai-drop::before { opacity: .5; }
+}
+@media (max-width: 767px) {
+  .islands-row > .ai-drop:not(.is-open), .islands-row > .ai-drop:not(.is-open):hover { transform: none; }
+}
+@media (min-width: 768px) {
+  .islands-row:has(> .island-drop > .ai-drop:not([hidden])) { width: min(calc(100% - 64px), 404px); }
+  /* 340: the ₴ under the € (2026-11-26 09:42; was 420 with it beside) */
+  body:not(.islands-call-open) .islands-row:has(> .island-drop > .ai-drop:not([hidden])) .island-buy { flex: none; width: calc(100% - 2 * (56px + var(--space-8))); }
+}
+@media all {
+  .ai-drop { display: block; position: fixed; z-index: 23; right: max(12px, env(safe-area-inset-right)); bottom: max(8px, env(safe-area-inset-bottom));   /* over the chat, never under it (20:37) */
+    width: calc(var(--ai-drop) * 1.5); height: calc(var(--ai-drop) * 1.5); padding: 0; border: 0; background: none; cursor: pointer; border-radius: 50%;
+    -webkit-tap-highlight-color: transparent; }
+  .ai-drop canvas { display: block; width: 100%; height: 100%; pointer-events: none; }
+  .ai-drop::before { content: ''; position: absolute; left: 50%; top: 50%; width: calc(var(--ai-drop) * .857); height: calc(var(--ai-drop) * .214); margin: calc(var(--ai-drop) * .471) 0 0 calc(var(--ai-drop) * -.429); border-radius: 50%; pointer-events: none;   /* in step with the drop (80 × 20 at 44 under a 140 corner before) */
+    background: radial-gradient(closest-side, var(--fixed-ink-32), var(--fixed-ink-12) 55%, transparent); filter: blur(6px); transition: opacity .3s; }
+}
+@media (max-width: 767px) {
+  .islands-row:has(> .island-drop > .ai-drop:not([hidden])) { width: min(calc(100% - 32px), 360px); }
+  body:not(.islands-call-open) .islands-row:has(> .island-drop > .ai-drop:not([hidden])) .island-buy { width: calc(100% - 2 * (56px + var(--space-8))); padding-right: 6px; }
+  .islands-row > .ai-drop { position: relative; right: auto; bottom: auto; flex: none; width: 56px; height: 56px; margin: 0; overflow: visible; z-index: 23;
+    transition: transform .55s var(--ease-emphasized, cubic-bezier(.2, 0, 0, 1)), translate var(--duration-slow, .5s) var(--ease-emphasized, ease), opacity .3s; }
+  /* open phone row: the folded 56 (23:28 bug: it stayed wide) */
+  .islands-row > .ai-drop canvas { position: absolute; left: -28px; top: -28px; width: 112px; height: 112px; }
+  .islands-row > .ai-drop::before { display: none; }
+  .islands-row > .ai-drop.is-away { translate: 0 calc(100% + 48px); opacity: 0; pointer-events: none; }
+  /* the drop drawn with room round it, as in the corner */
+  body.islands-call-open .islands-row > .ai-drop { display: none; }
+}
+@media (max-width: 1279px), (hover: none) and (pointer: coarse) {
+  .islands-row:has(> .ai-drop.is-open) { z-index: 24; }
+  .island-drop:has(> .ai-drop[hidden]) { display: none; }
+  .island-drop > .ai-drop { position: absolute; inset: 0; width: 56px; height: 56px; }
+  .island-drop > .ai-drop canvas { position: absolute; left: calc((56px - var(--ai-drop)) / 2); top: calc((56px - var(--ai-drop)) / 2); width: var(--ai-drop); height: var(--ai-drop); }
+  .island-drop > .ai-drop:not(.is-open), .island-drop > .ai-drop:not(.is-open):hover { transform: none; }
+  .island-drop > .ai-drop::before { display: none; }
+  /* a bigger drop in the plate (23:29, Michael) */
+  .islands-row:has(.ai-drop.is-open) { z-index: 24; }
+  body.ai-chat-on .island-drop { background: transparent; box-shadow: none; pointer-events: none; }
+  body.ai-chat-on .island-drop > .ai-drop { pointer-events: auto; }
+  body:not(.islands-call-open) .islands-row:has(> .island-drop > .ai-drop:not([hidden])) .island-buy { gap: 8px; padding-left: 14px; }
+  body.islands-call-open .island-drop:has(> .ai-drop[hidden]) { display: none; }
+  body.islands-call-open .islands-row:has(> .island-drop > .ai-drop:not([hidden])) .island-call { width: calc(100% - 2 * (56px + var(--space-8))); }
+  body.islands-call-open .islands-row:has(> .island-drop > .ai-drop:not([hidden])) { width: min(calc(100% - 24px), 380px); }
+  body.islands-call-open .islands-row:has(> .island-drop > .ai-drop:not([hidden])) .island-call-row { gap: 2px; }
+  body.islands-call-open .islands-row:has(> .island-drop > .ai-drop:not([hidden])) .island-call-row > a:not(.island-call-tel) { width: 32px; height: 32px; }
+  body.islands-call-open .islands-row:has(> .island-drop > .ai-drop:not([hidden])) .island-call-row > a:not(.island-call-tel) svg { width: 18px; height: 18px; }
+  .ai-drop.is-lifted { position: fixed; z-index: 26; margin: 0; }
+  .ai-drop.is-lifted canvas { position: absolute; left: -8px; top: -8px; width: 72px; height: 72px; }
+  .ai-drop.is-lifted::before { display: none; }
+}
+@media (max-width: 1279px), (hover: none) and (pointer: coarse) {
+  /* (2026-12-03 23:09, Michael: «боттом бар — такой же способ появления, как на десктопе, не делай разные анимации») — the phone's own
+       first rise (.is-pre) is off: the row is down and up by the computer's one rule only, body.islands-out (THE ROW WAITS below) */
+  .ai-drop.is-lifted:not(.is-open), .ai-drop.is-lifted:not(.is-open):hover { transform: none; }
+  .ai-drop.is-lifted { right: auto; bottom: auto; transition: transform .55s var(--ease-emphasized, cubic-bezier(.2, 0, 0, 1)); }
+}
+/* THE BAR FROM THE FIRST SCREEN (2026-12-08 10:41, Michael: «весь bottom-бар со всеми островками и с каплей — одновременно») — the drop
+   in its corner (a computer) comes and goes with the bottom row: out with it (body.islands-out, and before the row is set), rising
+   with it by the same move — 48 past its height, 1 s, faded in .6 s */
+body > .ai-drop:not(.is-lifted) { transition: transform .55s var(--ease-emphasized, cubic-bezier(.2, 0, 0, 1)), translate 1s var(--ease-emphasized, cubic-bezier(.2, 0, 0, 1)), opacity .6s var(--ease-standard, ease); }
+html body:is(.islands-out, :not(.islands-set)) > .ai-drop:not(.is-open) { translate: 0 calc(56px + 48px); opacity: 0; pointer-events: none; }   /* the row's own way: its 56 and 48 */

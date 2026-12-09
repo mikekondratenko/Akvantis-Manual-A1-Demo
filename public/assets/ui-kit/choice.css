@@ -36,8 +36,8 @@
                                 .choice-list a column of rows
 
    Rest: --choice, a shade under the controls (black-800; on paper a step under the tile).
-   No hover (2026-10-30): a card or a row does not change under the cursor — only chosen does; the one
-   exception is the FLUSH plate's cards (shop cards: the passport's cartridges, faucets, accessories). Chosen: a 1.8px edge in the accent (--choice-edge-on) — the width of a
+   Hover (2026-12-07, was none since 2026-10-30): on a computer a card takes the faint grey, a row a step darker (A CARD UNDER
+   THE MOUSE, below); the FLUSH plate's cards their own (shop cards: the passport's cartridges, faucets, accessories). Chosen: a 1.8px edge in the accent (--choice-edge-on) — the width of a
    field's edge, so the chosen card and the focused input draw one line. Focus by keyboard:
    the kit's focus ring. Disabled: .4. A picture not there yet is not drawn (.sec-ph is
    transparent). Requires tokens.css; field.css for the row's marker.
@@ -68,8 +68,8 @@
 .choice:not(.is-row):not(.is-count) > .choice-price { margin-top: auto; padding-top: var(--space-8); }
 /* A product's name as its lockup: the marks a size up from the words, on one line with the «+». */
 .choice-name, .choice > b.choice-name { display: inline-flex; align-items: center; gap: var(--space-8); min-height: 1em; font-size: var(--type-h3); line-height: 1; margin-block: var(--space-4); }
-.choice-name .sec-lockup { display: inline-block; height: .72em; line-height: 0; }
-.choice-name .sec-lockup svg { height: 100%; width: auto; display: block; }
+.choice-name .sec-lockup, :is(.choice, .choice-addons) .sec-lockup { display: inline-block; height: .72em; line-height: 0; }
+.choice-name .sec-lockup svg, :is(.choice, .choice-addons) .sec-lockup svg { height: 100%; width: auto; display: block; }   /* a mark anywhere in a card's words, or in an add-on's switch line (2026-12-07): the card brings its own sizing, so the cards stand without section.css */
 
 .choice.is-row { flex-direction: row; align-items: center; gap: var(--space-16); min-height: var(--number-64); text-align: left; }
 .choice.is-row > span { display: grid; gap: var(--space-2); }
@@ -96,7 +96,7 @@
 /* A picture is a square of --choice-pic (116 everywhere, 2026-10-31; was 80), the product drawn whole
    inside it (contain) — the same size in every card, two or three side by side. */
 .choice { --choice-pic: 116px; }
-.choice-pic { display: block; flex: none; width: var(--choice-pic); height: var(--choice-pic); object-fit: contain; border-radius: var(--radius-12); }
+.choice-pic { display: block; flex: none; width: var(--choice-pic); height: var(--choice-pic); object-fit: contain; border-radius: 0; }   /* a product picture is never rounded (2026-11-26, Michael): the corners cut the product */
 /* A bundle (2026-11-03): each thing in it as its own picture (the A1 alone uses it too, so it is drawn
    at the size it has beside a tap) — the A1 and the tap side by side in the
    card's one square, standing on one line; the tap at 80 % of the machine's height. Pictures cut to
@@ -281,6 +281,46 @@
   .choice-finish .pair-row { flex-wrap: wrap; justify-content: center; row-gap: var(--space-8); }   /* five finishes in a 144 card: two lines, not out over the next card */
 }
 
+/* A FREE PRICE (2026-12-06, from the A1 landing — Michael 2026-11-22: «Безкоштовно» pushed the carrier's name to three lines):
+   <span class="choice-price"><span class="choice-free-word">Free</span><span class="choice-free-zero">€0</span></span> — the word
+   on a wide screen, the 0 on a phone. A PRICE «FROM» (2026-11-25: a farther town may cost more): <span class="choice-from">from</span>
+   before the figure, in its weight and ink, the two on one line at a row's right edge. */
+.choice-free-zero { display: none; }
+@media (max-width: 767px) { .choice-price > .choice-free-word { display: none; } .choice-price > .choice-free-zero { display: inline; } }
+.choice.is-row > .choice-price:has(> .choice-from) { grid-template-columns: auto auto; justify-content: end; column-gap: 2px; }
+.choice-price > .choice-from { font-weight: inherit; color: inherit; }
+/* ══ A LIST ON A PHONE — `.choice-grid.is-list` (2026-12-06, from the A1 landing's order form — Michael 2026-11-25 22:26–22:31:
+   «all the cards on a phone the same way, across») ══ instead of the row that scrolls: one card a row on its own plate, the cards of a
+   list one height (the tallest's). The pictures fill a column on the left as wide as three of the page's modules (two of them side by
+   side, the second at 70 %, both standing on the card's floor; a set's at the middle); to the right the name (20 in a set card, 16 in
+   a counted one) and what it is, the finishes, the price; a counted card's counter at its foot. */
+@media (max-width: 767px) {
+  .choice-grid.is-list { grid-template-columns: minmax(0, 1fr); grid-auto-flow: row; grid-auto-columns: auto; grid-auto-rows: 1fr;
+    gap: var(--space-8); overflow: visible; margin: 0; padding: 0; }
+  .choice-grid.is-list > .choice:nth-child(n) { --choice-pic-col: calc(var(--grid-margin) + 3 * (var(--grid-col) + var(--grid-gutter)) - 28px - 12px - var(--space-24));
+    display: grid; grid-template-columns: var(--choice-pic-col) minmax(0, 1fr) auto; grid-template-rows: auto auto auto auto 1fr;
+    column-gap: var(--space-24); row-gap: 0; align-items: start; justify-items: start; min-height: 0; margin: 0;
+    padding: var(--space-12); border-radius: var(--radius-16); text-align: left; }
+  .choice-grid.is-list > .choice:not(.is-count) { --choice-pic: 64px; }
+  .choice-grid.is-list > .choice.is-count { grid-template-rows: auto auto auto auto 1fr auto; padding-right: var(--space-16); }
+  .choice-grid.is-list > .choice > .choice-pics { grid-column: 1; grid-row: 1 / -1; display: flex; justify-content: flex-start; align-self: stretch;
+    width: var(--choice-pic-col); height: auto; min-height: 104px; margin: 0; contain: size; }
+  .choice-grid.is-list > .choice:not(.is-count) > .choice-pics { align-items: flex-end; gap: 0; padding: 0; }
+  .choice-grid.is-list > .choice.is-count > .choice-pics { align-items: center; }
+  .choice-grid.is-list > .choice > .choice-pics > .choice-pic { width: auto; max-width: 100%; height: 100%; margin: 0; object-fit: contain; object-position: left bottom; }
+  .choice-grid.is-list > .choice:not(.is-count) > .choice-pics > .choice-pic { min-width: 0; flex: none; }
+  .choice-grid.is-list > .choice > .choice-pics.is-pair > .choice-pic { max-width: 56%; }
+  .choice-grid.is-list > .choice > .choice-pics.is-pair > .choice-pic + .choice-pic { height: 70%; max-width: 40%; margin-left: 4px; }
+  .choice-grid.is-list > .choice[data-qty="set"] > .choice-pics > .choice-pic { max-width: 72px; object-position: left center; }
+  .choice-grid.is-list > .choice > :is(.choice-name, b) { grid-column: 2 / span 2; grid-row: 1; margin: 0; font-size: var(--text-16); line-height: 20px; }
+  .choice-grid.is-list > .choice > .choice-name { align-self: start; font-size: var(--text-20); }
+  .choice-grid.is-list > .choice > .choice-sub { grid-column: 2 / span 2; grid-row: 2; margin: var(--space-4) 0 0; font-size: var(--text-12); line-height: 1.35; }
+  .choice-grid.is-list > .choice > .choice-finish { grid-column: 2 / span 2; grid-row: 3; align-items: flex-start; margin: var(--space-8) 0 0; }
+  .choice-grid.is-list > .choice > .choice-foot { display: contents; }
+  .choice-grid.is-list > .choice > .choice-price, .choice-grid.is-list > .choice > .choice-foot > .choice-price { grid-column: 2 / span 2; grid-row: 4; align-self: start; justify-self: start;
+    margin: var(--space-8) 0 0; padding: 0; text-align: left; font-size: var(--text-16); line-height: 20px; }
+  .choice-grid.is-list > .choice > .choice-foot > .stepper { grid-column: 2; grid-row: 6; align-self: end; justify-self: start; margin: var(--space-8) 0 0 -8px; }
+}
 /* ══ FLUSH — CARDS ON ONE PLATE (2026-10-31; first in the passport's shop rows) ══
    `.choice-grid.is-flush`: two a row on every width, edge to edge on one plate (radius 16), no gap and
    no corners between them — only a hairline (--rule), drawn inside the cards: right of a left-hand card,
@@ -334,3 +374,38 @@
     gap: var(--space-8); overflow: visible; scroll-snap-type: none; padding: 0; margin: 0; }
   .choice-grid.is-bare:not(.is-flush) > .choice { margin-left: 0; border-radius: var(--radius-16); padding: var(--space-12); }
 }
+/* A CARD UNDER THE MOUSE (2026-12-07, from the A1 landing's order form; every card and row since 15:22, Michael: «на карточках в
+   UI-ките не работают ховеры») — on a computer a card that can be picked takes the faint grey under the pointer (--choice-card-hover:
+   #F4F5F6 on paper), a row a step darker than its grey (--choice-hover); a card that cannot be picked stays as it is; the flush plate's
+   cards keep their own hover (above); a pick row's whole plate takes it. A chosen one takes none: white the moment it is picked, with the
+   pointer still on it (15:23, Michael: «по клику цвет меняется с большой задержкой») */
+@media (hover: hover) and (pointer: fine) and (min-width: 1024px) {
+  .order-form .choice { transition: background-color var(--duration-base) var(--ease-standard); }
+  .choice:not(.is-disabled, .is-on, .choice-grid.is-flush > .choice, .choice-group.is-pick > .choice):not(:has(input:disabled)):not(:has(> input:checked)):hover { background-color: var(--choice-card-hover, var(--fixed-tile)); }
+  .choice.is-row:not(.is-disabled, .is-on, .choice-group.is-pick > .choice):not(:has(input:disabled)):not(:has(> input:checked)):hover { background-color: var(--choice-hover); }
+  .choice-group.is-pick:not(:has(> .choice > input:checked)):not(:has(> .choice > input:disabled)):has(> .choice:hover) { background-color: var(--choice-hover); }
+}
+/* ── THE ORDER FORM'S CARDS AS THE A1 LANDING HAS THEM (2026-12-07) ── the second currency under the price, in the price's ink muted
+   (12 on a phone in the cards, the form's and their mirrors elsewhere on the page); a sub-line's price on a line of its own (.choice-sub-price); a row's price at the right; a mark card's
+   words and its «?» side by side; two-up cards stay two columns from 768, never a scroll */
+.choice-price .price-alt { display: block; margin: var(--space-2) 0 0; color: var(--ink-muted); font-weight: var(--weight-regular); }   /* € over грн, as in the basket */
+.choice-price:has(> .choice-from) > .price-alt { grid-column: 1 / -1; }   /* under «from €…» */
+@media (max-width: 767px) {
+  .choice-grid > .choice > .choice-price .price-alt,
+  .choice.is-count > .choice-foot > .choice-price .price-alt { font-size: var(--text-12); line-height: 1.3; }
+}
+.choice-sub > .choice-sub-price { display: block; }
+.choice.is-row > .choice-price { text-align: right; }
+.order-form .choice.is-mark > span:has(> .choice-word) { display: flex; align-items: center; gap: var(--space-8); }
+.order-form .choice.is-mark > span:has(> .choice-word) > .bubble-btn { flex: none; }
+/* a product's mark inside a card's words: on a phone the card is narrow, so the mark gives way to its name in the card's own type */
+@media (max-width: 767px) {
+  .choice .sec-lockup[aria-label] { display: inline; height: auto; width: auto; vertical-align: baseline; }
+  .choice .sec-lockup[aria-label] > svg { display: none; }
+  .choice .sec-lockup[aria-label]::after { content: attr(aria-label); }
+}
+/* a line under a row's words — a service's term («up to 2 days»), small, muted (2026-12-07, from the A1 landing) */
+.choice-term { display: block; margin-top: 2px; color: var(--ink-muted); }
+/* add-ons under the cards (2026-12-07, from the A1 landing's «order cartridges / a tap separately»): .choice-addons holds a switch
+   plate (a .toggle-row with input.switch-input) and the cards it opens, 8 apart, 16 under what comes before */
+.choice-addons { display: grid; gap: var(--space-8); margin-top: var(--space-16); }

@@ -89,6 +89,38 @@ textarea.dark-input {
   text-align: right; font-variant-numeric: tabular-nums;
 }
 
+/* ── FIELD PAIR (2026-11-29, the A1 landing's «Регіон і мова», Michael: «one input split by a divider into two fields, the button
+   inside it») ── two selects in one box: one edge round both, a hairline between the halves, each half's label inside it over its
+   value, and the box's own button at its right end, inside the edge. The selects stay the kit's (select.js), their lists open under
+   their own half; the edge lights as any field's does (hover, focus inside).
+     <div class="field-pair">
+       <label class="field"><span class="field-label">Region</span><select class="select">…</select></label>
+       <label class="field"><span class="field-label">Language</span><select class="select">…</select></label>
+       <button class="btn btn-primary" type="button">Apply</button>
+     </div> */
+.field-pair {
+  --pair-h: calc(var(--field-h) + var(--space-8));
+  display: flex; align-items: center; min-height: var(--pair-h); padding-right: var(--space-4);
+  border: 1px solid var(--field-edge); border-radius: var(--field-radius);
+  transition: border-color var(--duration-fast);
+}
+.field-pair:hover { border-color: var(--field-edge-hover); }
+.field-pair:focus-within { border-color: var(--field-edge-focus); }
+.field-pair > .field { position: relative; flex: 1 1 0; min-width: 0; }
+.field-pair > .field:first-child { flex: 0 0 50%; }   /* the first half stays put; the second gives way to the button (its chevron moves with it) */
+.field-pair > .field + .field::before { content: ''; position: absolute; z-index: 1; left: 0; top: var(--space-12); bottom: var(--space-12); width: 1px; background: var(--field-edge); }
+.field-pair > .field > .field-label { position: absolute; z-index: 1; left: var(--field-pad); top: calc(var(--space-8) + var(--space-2)); margin: 0; pointer-events: none; }   /* the label and the value centred as one block: the same air over and under */
+.field-pair .select, .field-pair .select:hover, .field-pair .select:focus { height: var(--pair-h); padding-top: var(--space-16); border-color: transparent; }
+.field-pair > .field .select-btn, .field-pair > .field .select-btn:is(:hover, :focus, :focus-visible, [aria-expanded="true"]) { border-color: transparent; box-shadow: none; outline: none; }   /* one edge lights — the box's (focus inside), not the half's own */
+.field-pair .select-value { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.field-pair > .btn { flex: none; width: auto; height: calc(var(--pair-h) - 2 * var(--space-4) - 2px); max-width: 240px; overflow: hidden; white-space: nowrap;   /* hugs its words (the kit's .btn is full width) */
+  transition: max-width var(--duration-slow, .35s) var(--ease-emphasized, ease), padding var(--duration-slow, .35s) var(--ease-emphasized, ease), opacity var(--duration-base, .2s) var(--ease-standard, ease); }
+/* nothing to apply yet (2026-11-30, Michael: «the button comes when the visitor changes something; as it comes the right field's chevron
+   moves over»): the button is folded to nothing; once it is enabled it opens from the right and the second half gives way, its chevron
+   sliding along with its edge */
+.field-pair > .btn:disabled { max-width: 0; padding-inline: 0; opacity: 0; border-width: 0; pointer-events: none; }
+@media (prefers-reduced-motion: reduce) { .field-pair > .btn { transition: none; } }
+
 /* ── REQUIRED (2026-10-12) ── a field whose control carries `required` gets an asterisk after
    its label, drawn here so no page types it. The asterisk is decoration (`speak: never`): the
    control's own `required` is what a screen reader announces. Fields without it need no «(optional)».
@@ -367,6 +399,12 @@ textarea.dark-input {
 .suggest-opt > small { font-size: var(--type-caption); color: var(--ink-faint); line-height: var(--leading-normal); }
 .suggest-opt:hover, .suggest-opt.is-active { background: var(--black-700); }
 .suggest-empty { padding: var(--space-8) var(--space-12); font-size: var(--type-small); color: var(--ink-faint); }
+/* (2026-11-25, np.js) a heading over the list («Popular cities»), a note under it, the letters typed in bold, links in the empty note */
+.suggest-head { padding: var(--space-8) var(--space-12) var(--space-4); font-size: var(--type-caption); font-weight: var(--weight-medium); color: var(--ink-faint); text-transform: none; }
+.suggest-note { margin-top: var(--space-4); padding: var(--space-8) var(--space-12); border-top: 1px solid var(--rule); font-size: var(--type-caption); color: var(--ink-faint); line-height: var(--leading-normal); }
+.suggest-opt mark { background: none; color: inherit; font-weight: var(--weight-semibold); }
+.suggest-empty a { color: var(--ink); font-weight: var(--weight-medium); text-decoration: underline; text-underline-offset: 2px; }
+.suggest-empty { line-height: var(--leading-normal); }
 .suggest.is-busy > .dark-input { background-image: linear-gradient(90deg, transparent, var(--white-10), transparent); background-size: 200% 100%; animation: suggest-busy 1s linear infinite; }
 @keyframes suggest-busy { from { background-position: 100% 0; } to { background-position: -100% 0; } }
 [data-theme="light"] .suggest-list { background: #FFFFFF; }
@@ -404,3 +442,27 @@ textarea.dark-input {
 .input-action.is-success > .btn > :not(.input-action-done), .input-action:not(.is-success) > .btn > .input-action-done { display: none; }
 [data-theme="light"] .input-action { background-color: var(--page); }
 
+
+/* SELECT SEARCH (2026-11-25, select.js data-search): the search line pinned at the top of the open list */
+.select-find-row { position: sticky; top: calc(-1 * var(--space-4)); z-index: 1; margin: calc(-1 * var(--space-4)) calc(-1 * var(--space-4)) var(--space-4); padding: var(--space-4); background: inherit; list-style: none; }
+.select-list:has(.select-find-row) { background: var(--black-800); }
+[data-theme="light"] .select-list:has(.select-find-row) { background: #FFFFFF; }
+.select-find { width: 100%; height: 40px; }
+/* NOTHING UNDER 12 ON A PHONE (2026-12-06, from the A1 landing): the label, the hint and the error a step up from 11 */
+@media (max-width: 767px) { .field-label, .field-hint, .field-error { font-size: var(--text-12); } }
+/* A FINGER'S FIELD (2026-12-06, from the A1 landing): on a phone the counter's − and + take a tap 8 past their edge */
+@media (max-width: 767px) { .stepper-btn { position: relative; } .stepper-btn::before { content: ''; position: absolute; inset: -8px; } }
+/* A RATING (2026-12-07, from the A1 landing's «leave a review»): five stars to pick from, yellow as Google's up to the one picked or
+   pointed at; the radios are 5…1 in the markup (row-reverse), so «this one and the ones before» is ~ */
+.rating { display: inline-flex; flex-direction: row-reverse; gap: 2px; }
+.rating input { position: absolute; opacity: 0; pointer-events: none; }
+.rating label { line-height: 1; font-size: 28px; color: var(--tile-hover); cursor: pointer; transition: color var(--duration-fast); }
+.rating input:checked ~ label, .rating label:hover, .rating label:hover ~ label { color: var(--brand-google-yellow); }
+.rating input:focus-visible + label { outline: 2px solid var(--accent, #0FA3A3); outline-offset: 2px; border-radius: 4px; }
+
+/* NO ZOOM ON A FIELD IN SAFARI (the A1 landing 2026-11-27; every page's since 2026-12-08 10:56, Michael: «on a phone in Safari, tapping a field zooms the whole page in») — iOS zooms in on
+   any field whose text is under 16 px (the kit's fields and the chat's line are 14). On iOS only (the touch-callout test), every field
+   gets 16 px: no zoom, the layout untouched; Android and computers keep the kit's 14. */
+@supports (-webkit-touch-callout: none) {
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]), textarea, select { font-size: max(16px, 1em) !important; }
+}

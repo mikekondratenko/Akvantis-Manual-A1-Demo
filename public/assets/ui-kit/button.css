@@ -134,7 +134,7 @@
    under the cursor: hover only brings the edge up. At rest a step quieter than a field's edge —
    --black-350 (3.4:1 on black, 2.8:1 on paper); under the cursor the field's hover edge. */
 .btn-ghost   { --btn: transparent; --btn-hover: transparent; --btn-ink: var(--ink);
-               --btn-edge: inset 0 0 0 1px var(--black-350); --btn-edge-hover: inset 0 0 0 1px var(--field-edge-hover); }
+               --btn-edge: var(--btn-ghost-edge); --btn-edge-hover: var(--btn-ghost-edge-hover); }   /* per theme (tokens.css; 2026-12-07) */
 .btn-ghost:hover:not(:disabled) { --btn-edge: var(--btn-edge-hover); }
 .btn-ghost { transition: background var(--duration-fast), color var(--duration-fast), box-shadow var(--duration-fast), transform var(--duration-instant); }
 /* TEXT (2026-10-26) — the word alone: no plate, no edge; under the cursor it steps down to the muted
@@ -265,3 +265,62 @@
   box-shadow: var(--focus-halo);
 }
 .icon-btn:disabled { opacity: .3; cursor: default; }
+/* ── PAY MARKS ON A BUTTON (2026-12-07, from the A1 landing: «Купити з» and the pay systems) ──
+   <a class="btn btn-secondary"><span class="btn-pay-with">Buy with</span><span class="pay-marks" aria-hidden="true"><span class="pay-roll">
+   <img class="is-on" …><img …></span></span><span class="sr-only">Apple Pay, Google Pay …</span></a>
+   The words, then one pill in which the marks take turns (kit/pay-marks.js): every 3 s the shown one slides up and out while the next
+   comes up from below; paused off screen. The marks are never rounded — the pill's thin edge is drawn over them. Reduced motion:
+   the first mark stays. */
+.btn:has(> .pay-marks) { padding-inline: var(--space-20, 20px) var(--space-12); gap: 0; }   /* 20 before the words (the kit has no 20 step: the landing's own), 12 after the pill */
+.pay-marks { position: relative; display: inline-flex; align-items: center; gap: var(--space-4); height: 22px; margin-left: 6px; overflow: hidden; }
+.pay-marks::after { content: ''; position: absolute; inset: 0; border-radius: var(--radius-pill); box-shadow: inset 0 0 0 1px var(--fixed-white-28); pointer-events: none; }
+.pay-roll { display: grid; grid-auto-rows: 22px; justify-items: center; }
+.pay-roll img { grid-area: 1 / 1; justify-self: center; display: block; box-sizing: content-box; height: 14px; width: auto; min-width: 0; padding: 4px 7px;
+  object-fit: contain; transform: translate3d(0, 100%, 0); opacity: 0; transition: transform .6s cubic-bezier(.65, 0, .35, 1), opacity .3s; }
+.pay-roll img.is-on { transform: none; opacity: 1; }
+.pay-roll img.is-out { transform: translate3d(0, -100%, 0); opacity: 0; }
+.pay-roll img.is-reset { transition: none; }
+@media (prefers-reduced-motion: reduce) { .pay-roll img { transition: none; } }
+/* a short mark (mono's wordmark) drawn 9 high, so it is a hair narrower than Google Pay and the badge keeps its width; a square or
+   round mark (Приват24) 14 × 14 — the logos' own sizes, never rounded (2026-12-07, from the A1 landing) */
+.pay-roll img.is-short { height: 9px; padding-block: 6.5px; }
+.pay-roll img.is-square { height: 14px; width: 14px; }
+
+/* ═══ AI EDGE (2026-12-07, from the A1 landing's bottom-bar «Купити», Michael 2026-11-30: «градиент как в AI ассистенте, трим пас по
+   контуру, на старте и в конце градиентом в нет») ═══
+   <a class="btn btn-secondary btn-glow"><span class="btn-glow-halo" aria-hidden="true"><b></b></span><span class="btn-glow-trace" aria-hidden="true"><b></b></span>Buy</a>
+   Round the edge a thin arc of colour turns once, then is gone — every 4 s: the brand turquoise into blue into violet, fading to nothing at
+   both ends, so it has no start and no end. A conic gradient turned by --btn-glow-a, cut to a ring by a mask: the line 1.5 px, 2 px outside
+   the edge; under it the arc's middle again, a 10 px ring blurred 10 (z-index -1: it paints under the button, so the glow shows outside
+   only). Reduced motion: none. */
+@property --btn-glow-a { syntax: '<angle>'; inherits: true; initial-value: 0deg; }
+.btn-glow { position: relative; overflow: visible; }
+.btn-glow-halo, .btn-glow-trace { position: absolute; pointer-events: none; opacity: 0;
+  animation: btn-glow-turn 4s infinite, btn-glow-fade 4s infinite; }
+.btn-glow-trace { inset: -2px; z-index: 1; border-radius: calc(16px + 2px); }
+.btn-glow-halo  { inset: -10px; z-index: -1; border-radius: calc(16px + 10px); filter: blur(10px); }
+.btn-glow-halo > b, .btn-glow-trace > b { position: absolute; inset: 0; border-radius: inherit;
+  -webkit-mask: linear-gradient(var(--fixed-black) 0 0) content-box, linear-gradient(var(--fixed-black) 0 0); -webkit-mask-composite: xor;
+  mask: linear-gradient(var(--fixed-black) 0 0) content-box exclude, linear-gradient(var(--fixed-black) 0 0); }
+.btn-glow-trace > b { padding: 1.5px;
+  background: conic-gradient(from var(--btn-glow-a), transparent 0 22%, rgba(31, 180, 217, .9) 50%, var(--blue-500) 72%, #A855F7 88%, transparent 100%); }
+.btn-glow-halo > b { padding: 10px;
+  background: conic-gradient(from var(--btn-glow-a), transparent 0 38%, rgba(31, 180, 217, .7) 56%, var(--blue-500) 72%, rgba(168, 85, 247, .8) 84%, transparent 96%); }
+@keyframes btn-glow-turn {
+  0%        { --btn-glow-a: -60deg; animation-timing-function: cubic-bezier(.45, 0, .3, 1); }
+  48%, 100% { --btn-glow-a: 320deg; }
+}
+@keyframes btn-glow-fade {
+  0%        { opacity: 0; animation-timing-function: cubic-bezier(.4, 0, .2, 1); }
+  16%       { opacity: 1; animation-timing-function: linear; }
+  26%       { opacity: 1; animation-timing-function: cubic-bezier(.4, 0, .6, 1); }
+  48%, 100% { opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) { .btn-glow-halo, .btn-glow-trace { display: none; } }
+
+/* ── A CLOSE BUTTON ON A TOUCH SCREEN (2026-12-08, from the A1 landing — Michael 2026-12-02 20:19: «no cursor to hover with») ──
+   up to 1279 and on any touch screen the kit's × (a popup's, the buy bar's) wears its hover plate from the start;
+   .has-touch-plate gives any other icon button the same */
+@media (max-width: 1279px), (hover: none) and (pointer: coarse) {
+  :is(.popup-close, .island-buy-x, .has-touch-plate) { background: color-mix(in srgb, currentColor 8%, transparent); }
+}

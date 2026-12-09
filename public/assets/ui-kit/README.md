@@ -44,8 +44,10 @@ ui-kit/kit/           →  <project>/public/assets/ui-kit/
 │                panel on a page; after panel.css
 ├── locale.css   the location picker and the region sheet; `.locale-lang` = the `En ⌄` form
 ├── foot.css     the page's foot: social marks and the legal line
-├── header.css   the bar: .header — the tools' top bar and a page's head; requires tokens.css
-├── header.js    the bar's behaviour: away on a scroll down, the ink under the section on screen (2026-10-25)
+├── header.css   the bar: .header (its row scrolls), .is-fit (hugs its row), .has-menu / .is-mobile (the mobile header); requires tokens.css
+├── header.js    the bar's behaviour: away on a scroll down, the ink under the section on screen (2026-10-25); the burger's four dots
+├── menu.css     the mobile menu: .menu — the card the burger of .header.has-menu / .is-mobile opens (2026-12-07, the A1 landing's)
+├── menu.js      the mobile menu's behaviour: opens, closes, builds its folds and contact row from the page (2026-12-07)
 ├── swatch.css   the color swatch and the finish row (.swatch-btn, .color-block); requires tokens.css
 ├── panel.css    the plate title and the collapsible plate; requires tokens.css
 ├── number.css   the step number in a circle (Figma «Number»); requires tokens.css
@@ -61,7 +63,7 @@ ui-kit/kit/           →  <project>/public/assets/ui-kit/
 ├── chips.css    a row of filters (.chips .chip, aria-pressed) and the EDGE FADE rule (.edge-fade) — whatever
 │                scrolls sideways fades out at the end that hides more; kit.css @imports it (2026-11-06)
 ├── edge-fade.js sets .is-fade-start / .is-fade-end on every .edge-fade (Kit.edgeFade) — standalone
-├── section.css  the screens of a landing: .sec-hero .sec-benefits .sec-split .sec-cta .sec-faq;
+├── section.css  the screens of a landing: .sec-cover .sec-benefits .sec-split .sec-cta .sec-faq;
 │                specimen preview/sections.html; requires tokens, grid, type, button (+ page);
 │                every section is listed in docs/DESIGN.md → Sections
 ├── section.js   the sections' behaviour: the quote's fill on scroll (2026-10-25)

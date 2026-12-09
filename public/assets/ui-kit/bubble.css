@@ -11,7 +11,8 @@
    inverted colours): on paper a light plate with the page's ink and a soft shadow, on the dark ground the dark plate
    of the location sheet (--black-900, the frost's edge); 12 round, 12 / 16 in, at most 280 wide, the small text; a
    6px nose toward the (i). Below 1024 always under the (i); never off the screen sideways (16 from its edge). From 1024 (2026-11-11): to the RIGHT of the (i), as wide as the room to the end of its form (or of a
-   [data-bubble-within] box), the nose pointing left — under it again where that room is under 240. Behaviour: bubble.js.
+   [data-bubble-within] box), the nose pointing left — under it again where that room is under 240. Many words (2026-11-24):
+   where that column would grow past about five lines, under the (i) (over it, without room) as wide as the form. Behaviour: bubble.js.
    ───────────────────────────────────────────────────────────────────────────── */
 
 .bubble-btn {
@@ -51,5 +52,7 @@
 .bubble.is-side { max-width: none; transform: translateX(-4px); }
 .bubble.is-side.is-open { transform: none; }
 .bubble.is-side::before { left: -5px; top: var(--bubble-nose-y, 20px); margin: -6px 0 0; }
+/* Many words, from 1024 (2026-11-24): under (or over) the (i), as wide as its form — bubble.js sets .is-wide and the width. */
+.bubble.is-wide { max-width: none; }
 /* In a specimen: the bubble drawn in place, open, the nose up (preview only). */
 .bubble.is-static { position: relative; display: inline-block; opacity: 1; transform: none; pointer-events: auto; margin-top: var(--space-8); }

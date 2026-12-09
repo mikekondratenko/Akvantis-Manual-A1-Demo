@@ -15,11 +15,11 @@
     tip = document.createElement('div'); tip.className = 'bubble'; tip.id = 'kit-bubble'; tip.setAttribute('role', 'tooltip'); tip.hidden = true;
     document.body.appendChild(tip);
   }
-  var SIDE = 1024, ROOM = 240;
+  var SIDE = 1024, ROOM = 240, TALL = 132;   /* TALL: about five lines of the small text beside the (i) */
   function place() {
     if (!owner) return;
     var vw = document.documentElement.clientWidth, vh = window.innerHeight;
-    tip.classList.remove('is-side'); tip.style.width = '';
+    tip.classList.remove('is-side', 'is-wide'); tip.style.width = '';
     /* From 1024 (2026-11-11): beside the (i), to the end of its form or [data-bubble-within] box */
     if (vw >= SIDE) {
       var o = owner.getBoundingClientRect(), box = owner.closest('[data-bubble-within], form');
@@ -27,8 +27,24 @@
       if (room >= ROOM) {
         tip.classList.add('is-side'); tip.classList.remove('is-above'); tip.style.width = room + 'px';
         var sh = tip.offsetHeight, cy = o.top + o.height / 2, sy = Math.max(EDGE, Math.min(vh - EDGE - sh, cy - 20));
-        tip.style.left = Math.round(sx) + 'px'; tip.style.top = Math.round(sy) + 'px';
-        tip.style.setProperty('--bubble-nose-y', Math.round(Math.max(14, Math.min(sh - 14, cy - sy))) + 'px');
+        if (sh <= TALL) {
+          tip.style.left = Math.round(sx) + 'px'; tip.style.top = Math.round(sy) + 'px';
+          tip.style.setProperty('--bubble-nose-y', Math.round(Math.max(14, Math.min(sh - 14, cy - sy))) + 'px');
+          return;
+        }
+        tip.classList.remove('is-side'); tip.style.width = '';
+      }
+      /* Many words (2026-11-24, Michael): a narrow column beside the (i) grows too tall — then the bubble goes under
+         the (i) (over it, without room), as wide as its form or [data-bubble-within] box, the nose at the (i). */
+      if (box) {
+        var br = box.getBoundingClientRect(), bl = Math.max(EDGE, br.left), bw = Math.floor(Math.min(vw - EDGE, br.right) - bl);
+        tip.classList.add('is-wide'); tip.style.width = bw + 'px';
+        var wh = tip.offsetHeight, ocx = o.left + o.width / 2, row = owner.closest('label, .choice') || owner, rr = row.getBoundingClientRect();
+        var up = rr.bottom + GAP + wh > vh - EDGE && rr.top - GAP - wh > EDGE;   /* under the (i)'s row, so its words stay readable */
+        tip.classList.toggle('is-above', up);
+        tip.style.left = Math.round(bl) + 'px';
+        tip.style.top = Math.round(up ? rr.top - GAP - wh : rr.bottom + GAP) + 'px';
+        tip.style.setProperty('--bubble-nose', Math.round(Math.max(14, Math.min(bw - 14, ocx - bl))) + 'px');
         return;
       }
     }

@@ -88,3 +88,6 @@
    with `mix-blend-mode`, would knock through to the water and make the play symbol
    shimmer. A still wrong color beats a correct one that moves. */
 .social .knockout { fill: var(--page); }
+/* A FINGER'S FIELD (2026-12-06, from the A1 landing): on a phone a legal link takes a tap 12 above and below, 4 at the sides —
+   the underline stays under the words */
+@media (max-width: 767px) { .legal-links a { position: relative; } .legal-links a::before { content: ''; position: absolute; inset: -12px -4px; } }

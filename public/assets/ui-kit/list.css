@@ -1,0 +1,38 @@
+/* ───────────────────────────────────────────────────────────
+   Pick list — a column of plain words, one of them chosen (2026-11-29). Requires tokens.css.
+   First worn by the A1 landing's «Регіон і мова» (two of them, a button under them): Michael wanted
+   neither tabs nor dropdowns nor option rows — «a plain list in a column, the chosen one simply
+   on a black plate», no edges, no radio marks, compact.
+
+     .pick-list   the column: the rows 2 apart, each as wide as its words (2026-11-29 15:23, Michael: «the plates always
+                  hug»), no fill of its own — it sits on whatever plate carries it
+     .pick        a row: the word, 40 tall, 12 in; under the cursor a step of light (--pick-hover: the tile, or a step over
+                  it when the list stands on a tile), chosen the plate in the page's ink with the page's colour for the word
+                  (black on paper, white on the dark ground)
+     .pick-check  the kit's check after the word, shown on the chosen row only
+
+     <div class="pick-list" role="radiogroup" aria-label="Region">
+       <button class="pick" type="button" role="radio" aria-checked="true">Україна<i data-icon="check" data-size="16" class="pick-check"></i></button>
+       <button class="pick" type="button" role="radio" aria-checked="false">Deutschland<i data-icon="check" data-size="16" class="pick-check"></i></button>
+     </div>
+
+   The state is an attribute, not a class: aria-checked (one of a group, role="radio"), or
+   aria-current / aria-pressed where that is the row's meaning. ↑ ↓ are the page's to wire (a pick
+   list is a group of buttons; Tab reaches each). Focus by keyboard: the kit's halo.
+   ─────────────────────────────────────────────────────────── */
+.pick-list { --pick-hover: var(--tile); display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-2); }
+.pick {
+  display: inline-flex; align-items: center; gap: var(--space-8); width: auto; max-width: 100%; min-height: var(--number-40); padding: 0 var(--space-12);
+  border: 0; border-radius: var(--radius-12); background: none; color: var(--ink);
+  font: inherit; font-size: var(--control-text, var(--text-16)); font-weight: var(--weight-medium); text-align: left; cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color var(--duration-fast), color var(--duration-fast);
+}
+@media (hover: hover) { .pick:hover { background: var(--pick-hover); } }   /* a finger has no hover: on touch it would stay on the last row tapped */
+.pick:is([aria-checked="true"], [aria-current="true"], [aria-pressed="true"]),
+.pick:is([aria-checked="true"], [aria-current="true"], [aria-pressed="true"]):hover { background: var(--ink); color: var(--page); }
+.pick-check { visibility: hidden; flex: none; width: 16px; height: 16px; }   /* its place kept: a row does not grow when chosen */
+.pick:is([aria-checked="true"], [aria-current="true"], [aria-pressed="true"]) .pick-check { visibility: visible; }
+.pick:focus-visible { outline: none; box-shadow: var(--focus-halo); }
+.pick:disabled { opacity: .4; cursor: default; }
+.pick:disabled { background: none; }

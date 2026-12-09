@@ -1,0 +1,284 @@
+/* ═══ ISLANDS — the row at the foot of the window (2026-12-07, from the A1 landing; the landing's decisions as the kit's) ═══
+   One row, centred, of round-ended plates («islands»): .islands-row holds
+     .island-buy   — the price and Buy (.island-buy-txt + .btn); folds to a 56 circle (.island-buy-face) while the call is open
+     .island-call  — a 56 circle with the phone (.island-call-open); opens into the number and the messengers (.island-call-row)
+     .island-drop  — a 56 slot for a page's own round button (the A1 landing: its AI drop)
+   The kit's order dock (.order-dock, section.css) takes the buy island's place once something is in the basket (body.islands-basket
+   with .has-dock) and keeps the row's offsets (--island-dock-*, --island-dx, --island-slot-*, set by the page's script).
+   The row goes out and comes back as one (body.islands-out): 48 past its height, 1 s, faded in .6 s — the order dock too, by the
+   same rule (--islands-move), empty or with a basket. A shade under the row while it is up (.islands-shade, body.islands-shade-on).
+   States on body: has-island-call, islands-call-open, islands-call-closing, islands-basket, islands-in-form, islands-out,
+   islands-set / islands-new (the first look), islands-buy-away. On .islands-row: is-pre → is-rising (the first rise, its parts still).
+   Plates are solid (the head's plate), never frost; one shadow with the head (--float-shadow).
+   THE OPTIONS (2026-12-08, Michael):
+     the phone or none    the call island built (KitIslands.init's tel) or hidden (KitIslands.phone(false): [hidden]); without it the buy
+                          island is the whole row
+     one price or two     <b class="t-title">€25 / month</b>, or with <span class="price-alt t-small">1 200 грн / month</span> in it — under the first
+     the basket           empty: the buy island; full: the order dock in its place (body.islands-basket, .order-dock.is-on), with
+                          «Checkout» (.order-dock-go, KitIslands.init's go) while the form is not on screen */
+
+/* ── moved in from the blocks above (2026-12-06), in their order ── */
+/* the buy bar wears the head's plate, as the kit's order dock (2026-12-06): the same solid page colour, no frost, round ends
+   (2026-11-22, bottom bar audit — they were frosted glass with a shadow of their own) */
+.island-buy { background: var(--page); -webkit-backdrop-filter: none; backdrop-filter: none; border-radius: var(--radius-pill); }
+[data-theme="light"] .island-buy { background: var(--fixed-white); }
+:root:not([data-theme="light"]) .island-buy { background: var(--bar-glass); -webkit-backdrop-filter: var(--frost-blur); backdrop-filter: var(--frost-blur);
+  box-shadow: var(--bar-glass-edge), var(--float-shadow); }   /* the dark page: the head's glass (tokens.css «THE BARS ON THE DARK») */
+/* ── BUY BAR (2026-11-04) ── the instalment terms and Buy at the foot of the screen, the theme's frost
+   (light on paper, dark on the dark ground), as wide as the head. Slides down out of view once the order form is on screen;
+   the bottom-right row (theme · language · grid) steps up over it only where they would meet. */
+.island-buy { position: fixed; z-index: 19; left: 50%; bottom: max(var(--space-12), env(safe-area-inset-bottom));
+  width: var(--dock-w); max-width: calc(100% - var(--space-24));
+  display: flex; align-items: center; gap: var(--space-8); padding: var(--space-8) var(--space-8) var(--space-8) var(--space-24);
+  border-radius: var(--radius-pill); background: var(--frost-900); box-shadow: var(--frost-edge); color: var(--ink);   /* round ends, as the head (2026-11-22; was 24) */
+  -webkit-backdrop-filter: var(--frost-blur); backdrop-filter: var(--frost-blur);
+  transform: translate(-50%, 0); transition: transform var(--duration-slow) var(--ease-emphasized), opacity var(--duration-base); }
+/* away until 1.5 s after the page opens, then it slides up from below (landing.js) */
+.island-buy.is-away { transform: translate(-50%, calc(100% + var(--space-24))); opacity: 0; pointer-events: none; }
+@media all {
+  /* the order bar takes the buy bar's place beside the phone (13:06, 13:12, Michael): the same row and offsets — its right end 8 before
+     the phone, at least the buy bar's width, growing leftwards up to the form's box (landing.js «CALL ISLAND» --dk-*) */
+  html body .order-dock { left: auto; right: var(--island-dock-r, 99px); width: max-content; min-width: var(--island-dock-min, 0); max-width: var(--island-dock-max, calc(100% - 64px));
+    transform: translateY(calc(100% + 48px)); opacity: 0; pointer-events: none; }
+  html body.islands-basket.has-dock .order-dock.is-on { transform: none; opacity: 1; pointer-events: auto; }
+  /* a phone's bar is not closed (Michael 21:27) */
+  .island-call-row { display: flex; align-items: center; gap: 4px; padding: 0 10px; white-space: nowrap; opacity: 0; transition: opacity .2s; }
+  .island-call-row a { display: grid; place-items: center; flex: none; width: 36px; height: 36px; border-radius: 50%; color: var(--fixed-white); text-decoration: none; }
+  .island-call-row a svg { width: 20px; height: 20px; }
+  .island-call-row a.is-viber { background: var(--brand-viber); }
+  .island-call-row a.is-telegram { background: var(--brand-telegram); }
+  .island-call-row a.is-whatsapp { background: var(--brand-whatsapp); }
+  .island-call-row .island-call-tel { display: flex; gap: 6px; width: auto; height: 36px; padding: 0 8px; margin-right: auto; border-radius: var(--radius-pill);
+    background: #F2F3F2; color: #121212; font-weight: var(--weight-semibold, 600); font-size: 13.5px; }
+  .island-call-row .island-call-tel .island-call-num { order: 2; overflow: hidden; white-space: nowrap; font-weight: var(--weight-semibold, 600); font-size: var(--text-14, 14px); }
+}
+@media (max-width: 379px) {
+  .island-call-row { gap: 2px; padding: 0 6px; }
+  .island-call-row .island-call-tel { padding: 0 6px; font-size: 12.5px; }
+}
+@media all {
+  html body.islands-call-open.islands-basket.has-dock .order-dock.is-on { transform: translateY(calc(100% + 48px)); opacity: 0; pointer-events: none; }
+}
+/* ── the bar's own ── */
+.island-buy-txt { display: grid; gap: var(--space-2); min-width: 0; flex: 1; }
+.island-buy-txt > * { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.island-buy .btn { flex: none; width: auto; padding-inline: var(--space-32); }
+body.islands-basket.has-dock .island-buy { transform: translate(-50%, calc(100% + var(--space-24))); opacity: 0; pointer-events: none; }
+/* the head's «Купити» size (2026-11-24) */
+.order-dock > .order-dock-x { order: 6; }
+body.islands-basket:not(.islands-in-form) .order-dock { cursor: pointer; }
+.islands-shade { --shade-h: calc(var(--number-96) + var(--space-64) + env(safe-area-inset-bottom)); --shade-under: 120px;
+  --c0: var(--fixed-ink-14); --c1: var(--fixed-ink-06);
+  position: fixed; z-index: 18; left: 0; right: 0; bottom: calc(-1 * var(--shade-under)); height: calc(var(--shade-h) + var(--shade-under));
+  background: linear-gradient(to top, var(--c0) 0, var(--c0) var(--shade-under), var(--c1) calc(var(--shade-under) + var(--shade-h) * .45), transparent 100%);
+  pointer-events: none; opacity: 0; transition: opacity var(--duration-slow) var(--ease-standard, ease); }
+:root:not([data-theme="light"]) .islands-shade { --c0: var(--fixed-black-60); --c1: var(--fixed-black-24); }
+/* THE SHADE UNDER THE BOTTOM BAR (2026-11-24, Michael) — landing.js sets body.islands-shade-on while a bar is up.
+   Under the bars (they are 19), over the page; clicks go through it.
+   Down to the screen's very edge (2026-11-29 20:11, Michael's iPhone: in Safari the page runs on under the floating address bar and
+   the shade ended above it with a hard line; the 100lvh − 100svh try of the morning made it taller over the page instead and greyed
+   a banner's words, 20:13): the plate hangs 120 below the screen's foot, those 120 a flat tone, and over the screen the same gradient
+   as ever, --shade-h tall — so the visible part is what it always was and the rest carries on under the browser's bar. */
+body.islands-shade-on .islands-shade { opacity: 1; }
+/* TWO ISLANDS AT THE FOOT (2026-11-24, Michael 21:26; landing.js «CALL ISLAND») — a phone: the buy bar and, beside it, a round
+   plate with the phone (the floating phone button is gone there). A tap on the phone: its island opens — the number and
+   Viber · Telegram · WhatsApp in their own colours — while the buy bar folds into a circle with the A1 in it; a tap on
+   that circle turns it back. Both widths move, so it is one movement. */
+.islands-row { display: contents; }
+.island-drop { display: none; }
+.island-drop-ph { visibility: hidden; pointer-events: none; }
+html body.islands-call-closing .order-dock { overflow: hidden; }
+@media (max-width: 767px) {
+  .island-buy { padding-left: var(--space-16); }
+  html body.islands-basket.has-dock:not(.islands-in-form) .order-dock.is-on .order-dock-pics { flex: 1 1 auto; min-width: 0; max-width: none; }
+}
+@media all {
+  /* the two islands in one row, centred, 32 from both edges at most and 16 higher than before (21:33–21:34, Michael): the buy
+       bar hugs what it says; the order bar (things added) grows up to the same 32 */
+  .islands-row { display: flex; position: fixed; z-index: 19; left: 50%; transform: translateX(-50%);
+    bottom: calc(max(var(--space-12), env(safe-area-inset-bottom)) + 16px); gap: var(--space-8); align-items: center;
+    width: min(calc(100% - 64px), 320px); max-width: none; pointer-events: none; }
+  .islands-row > * { pointer-events: auto; }
+  .islands-row .island-buy, body.islands-basket.has-dock .islands-row .island-buy { position: relative; left: auto; right: auto; bottom: auto; max-width: none;
+    flex: none; width: calc(100% - 56px - var(--space-8)); min-width: 0; min-height: 56px; overflow: hidden; transform: none;
+    transition: transform var(--duration-slow) var(--ease-emphasized), opacity var(--duration-base), width .45s var(--ease-emphasized, cubic-bezier(.2, 0, 0, 1)), padding .45s, background-color .3s; }
+  .islands-row .island-buy.is-away, body.islands-basket.has-dock .islands-row .island-buy { transform: translateY(calc(100% + 48px)); }
+  /* one fixed width in both states (21:42, Michael): the least that holds everything, 32 from the edges at most */
+  .islands-row .island-call { position: relative; right: auto; bottom: auto; }
+  .order-dock { bottom: calc(max(var(--space-12), env(safe-area-inset-bottom)) + 16px); width: max-content; max-width: calc(100% - 64px); }
+  /*: over the desktop's «translate(-50%)» outside the form (13:25 bug: it slid sideways) */
+  .island-buy-x { display: none; }
+  .island-call { display: flex; align-items: center; position: fixed; z-index: 19; right: max(var(--space-12), env(safe-area-inset-right));
+    bottom: max(var(--space-12), env(safe-area-inset-bottom)); flex: none; width: 56px; height: 56px; overflow: hidden;
+    background: var(--fixed-white); border-radius: var(--radius-pill); box-shadow: var(--float-shadow);
+    transition: transform var(--duration-slow) var(--ease-emphasized), opacity var(--duration-base), width .45s var(--ease-emphasized, cubic-bezier(.2, 0, 0, 1)); }
+  .island-call.is-away { transform: translateY(calc(100% + var(--space-24))); opacity: 0; pointer-events: none; }
+  .island-call-open { flex: none; display: grid; place-items: center; width: 56px; height: 56px; padding: 0; border: 0; background: none; color: #121212; cursor: pointer; }
+  .island-call-open svg { width: 24px; height: 24px; }
+  .island-call-row .island-call-tel svg { display: none; }
+  body.islands-call-open .islands-row .island-call { width: calc(100% - 56px - var(--space-8)); }
+  body.islands-call-open .island-call-open { display: none; }
+  body.islands-call-open .island-call-row { opacity: 1; transition-delay: .2s; flex: 1; }
+  body.islands-call-open .islands-row .island-buy { width: 56px; background: #121212; color: var(--fixed-white); }
+  .islands-row .island-buy > :not(.island-buy-face) { transition: opacity .18s; }
+  .islands-row .island-buy.is-morph > :not(.island-buy-face) { flex-shrink: 0; }
+  /* the round plate already says «phone»: the number alone, so all three fit 32 from the edges */
+  /* open: the phone's island takes the room, the buy bar folds to a circle with the A1 in it */
+  .islands-row .island-buy.is-morph { flex-shrink: 0; }
+  /* folded, it stays folded: nothing inside wraps, so the circle keeps its height (21:41, Michael: «the height grows») */
+  /* folded: black, with the basket (21:29) */
+  /* THE FOLD WITHOUT CRUSHING (21:38): nothing inside is squeezed while the width moves — the words and the button keep
+       their size and are cut by the plate's edge (.is-morph), fading out first on the way in and back only once it has opened;
+       the basket lies over the plate and fades the other way */
+  .islands-row .island-buy { position: relative; height: 56px; padding-top: 0; padding-bottom: 0; }
+  body.islands-call-open .islands-row .island-buy, body.islands-call-open .islands-row .island-buy > :not(.island-buy-face) { flex-shrink: 0; }
+  .islands-row .island-buy-txt > * { white-space: nowrap; }
+  body.islands-call-open .island-buy > :not(.island-buy-face) { opacity: 0; pointer-events: none; }
+  body:not(.islands-call-open) .island-buy > :not(.island-buy-face) { transition-delay: .3s; }
+  .island-buy-face { display: grid; place-items: center; position: absolute; left: 0; top: 0; width: 56px; height: 100%; padding: 0; border: 0;
+    background: none; cursor: pointer; opacity: 0; pointer-events: none; transition: opacity .2s; }
+  body.islands-call-open .island-buy-face { opacity: 1; pointer-events: auto; transition-delay: .15s; }
+  .island-buy-face { color: var(--fixed-white); }
+  /* the row 56 tall (21:41) */
+  .island-buy-face svg { width: 24px; height: 24px; display: block; }
+  .island-buy .btn, .order-dock .btn { padding-inline: var(--space-20, 20px); }
+  /* flush left under the € (21:29) */
+  .island-buy .btn { height: 40px; min-height: 40px; padding-inline: var(--space-16); font-size: 15px; }
+  .order-dock-pics { overflow-x: auto; overflow-y: hidden; scrollbar-width: none; overscroll-behavior-x: contain; padding-top: 10px; padding-right: var(--space-12); }
+  .order-dock-pics::-webkit-scrollbar { display: none; }
+  .order-dock-pics.is-more-r { -webkit-mask-image: linear-gradient(90deg, var(--fixed-black) calc(100% - 32px), transparent); mask-image: linear-gradient(90deg, var(--fixed-black) calc(100% - 32px), transparent); }
+  .order-dock-pics.is-more-l { -webkit-mask-image: linear-gradient(90deg, transparent, var(--fixed-black) 32px); mask-image: linear-gradient(90deg, transparent, var(--fixed-black) 32px); }
+  /* a little smaller (21:29) */
+  .order-dock-pics.is-more-l.is-more-r { -webkit-mask-image: linear-gradient(90deg, transparent, var(--fixed-black) 32px, var(--fixed-black) calc(100% - 32px), transparent); mask-image: linear-gradient(90deg, transparent, var(--fixed-black) 32px, var(--fixed-black) calc(100% - 32px), transparent); }
+  body.islands-basket.has-dock .islands-row .island-call { transform: translateX(var(--island-dx, 0px)); }
+  /* every width since 2026-11-25 (Michael: «the desktop gets the phone's bottom-bar flow») */
+  html body .order-dock { transition: transform var(--duration-slow) var(--ease-emphasized), opacity var(--duration-base), right .35s var(--ease-emphasized, ease), var(--islands-move); }
+  body.islands-call-open.islands-basket.has-dock .islands-row .island-buy { transform: none; opacity: 1; pointer-events: auto; width: 56px; background: #121212; color: var(--fixed-white); }
+  body.islands-call-open.islands-basket.has-dock .islands-row .island-call { transform: none; }
+}
+@media (max-width: 379px) {
+  .island-call-row a { width: 32px; height: 32px; }
+  .island-call-row a svg { width: 18px; height: 18px; }
+}
+@media (min-width: 768px) {
+  .islands-row { width: min(calc(100% - 64px), 340px); bottom: max(var(--space-24), env(safe-area-inset-bottom)); }
+  .order-dock { bottom: max(var(--space-24), env(safe-area-inset-bottom)); }
+  .island-buy { padding-left: var(--space-24); }
+}
+@media (max-width: 767px) {
+  html body .order-dock { left: var(--island-slot-l, 16px); right: auto; width: var(--island-slot-w, auto);
+    min-width: 0; max-width: none; transform: translate3d(0, calc(100% + 48px), 0); opacity: 0; }
+}
+/* THE BAR COMES IN ONE WAY (2026-12-07, Michael: «когда в баре уже наполненная корзина, он должен появляться абсолютно точно так же,
+   как и пустой бар»; replaces the first-rise-only rule of 2026-11-29 21:54) — the order bar lives in the form, not in the row, so it
+   goes out and comes in by the row's own rule: the same 48 past its height in 1 s, faded in .6 s (THE ROW WAITS). Its fade is a
+   filter, so its own opacity stays free for the cross-fade with the buy bar; the two moves are on every one of its transitions
+   (--islands-move) — no timing, empty or with a basket, every width, every time */
+html body { --islands-move: translate 1s var(--ease-emphasized, cubic-bezier(.2, 0, 0, 1)), filter .6s var(--ease-standard, ease); }
+html body.islands-out .order-dock, html body:not(.islands-set) .order-dock { translate: 0 calc(100% + 48px); filter: opacity(0); pointer-events: none; }
+/* until the page knows where the row is (body.islands-set, landing.js) the order bar waits out of sight; then it takes its place at
+   once, as the row does — in sight, or out with the row on the hero (body.islands-new: one frame without a move) */
+html body.islands-new .order-dock, html body.islands-new:is(.islands-in-form, .islands-basket.has-dock):not(.islands-call-open) .order-dock.is-on { transition: none; }
+@media (max-width: 767px) {
+  html body.islands-call-open.islands-basket.has-dock .islands-row > .island-buy { display: flex; }
+  html body.islands-call-open.islands-basket.has-dock:has(.order-dock.is-on) .islands-row { bottom: calc(max(var(--space-12), env(safe-area-inset-bottom)) + 16px); }
+}
+@media (max-width: 9999px) {
+  body.islands-call-open .islands-row .island-buy, body.islands-call-open.islands-basket.has-dock .islands-row .island-buy { background: #121212; color: var(--fixed-white); }
+}
+@media (max-width: 1279px), (hover: none) and (pointer: coarse) {
+  .island-drop { display: grid; place-items: center; position: relative; flex: none; width: 56px; height: 56px; border-radius: var(--radius-pill); }
+  .island-drop.is-away { translate: 0 calc(100% + 48px); opacity: 0; pointer-events: none; }
+  .islands-row > .island-buy, .islands-row > .island-call { transition-property: transform, opacity, width, padding, background-color, translate; }
+  .island-drop { transition: translate var(--duration-slow, .5s) var(--ease-emphasized, ease), opacity .3s, background-color .3s, box-shadow .3s; }
+  .islands-row .island-buy > .btn { padding-inline: 14px; }
+  .islands-row { transition: translate 1s var(--ease-emphasized, cubic-bezier(.2, 0, 0, 1)), opacity .6s var(--ease-standard, ease); }
+  .island-drop { background: transparent; box-shadow: none; }
+  body.islands-call-open .island-drop { display: grid; }
+  html .islands-shade, html .islands-shade-edge { display: none; }
+  html :is(.island-buy, .order-dock, .island-call) { box-shadow: 0 0 0 1px var(--fixed-ink-06), 0 12px 32px var(--fixed-ink-24), 0 2px 8px var(--fixed-ink-12); }
+}
+/* as in the form (.order-form) */
+/* the drop's plate moves with the phone while the order bar is up (23:58) */
+body.islands-basket.has-dock .islands-row .island-drop { transform: translateX(var(--island-dx, 0px)); }
+@media (max-width: 1279px), (hover: none) and (pointer: coarse) {
+  html body.has-dock .islands-row:is(.is-pre, .is-rising) .island-buy { opacity: 0 !important; }
+  .islands-row > .island-buy, .islands-row > .island-call { transition-duration: .28s, .2s, .45s, .45s, .3s, .5s; }
+}
+/* ── moved in from the blocks below (2026-12-06), in their order ── */
+html body .order-dock { transition: opacity var(--duration-slow, .28s) var(--ease-standard, ease), transform 0s linear var(--duration-slow, .28s),
+  left 0s linear var(--duration-slow, .28s), right 0s linear var(--duration-slow, .28s), width 0s linear var(--duration-slow, .28s), var(--islands-move); }
+html body:is(.islands-in-form, .islands-basket.has-dock):not(.islands-call-open) .order-dock.is-on { transition: opacity var(--duration-slow, .28s) var(--ease-standard, ease),
+  transform 0s, left 0s, right 0s, width 0s, var(--islands-move); }
+html body.islands-basket.has-dock:not(.islands-call-open) .islands-row > .island-buy, html body.islands-basket.has-dock:not(.islands-call-open) > .island-buy {
+  transition: opacity var(--duration-slow, .28s) var(--ease-standard, ease), transform 0s linear var(--duration-slow, .28s) !important; }
+html body:not(.has-dock) .islands-row > .island-buy:not(.is-away), html body.islands-call-open .islands-row > .island-buy:not(.is-away) {
+  transition: opacity var(--duration-slow, .28s) var(--ease-standard, ease), transform 0s, width .45s var(--ease-emphasized, ease),
+  padding .45s var(--ease-emphasized, ease), background-color .3s, translate 0s; }
+html body.islands-call-open.islands-basket.has-dock .order-dock.is-on { transition: none; }
+html body.islands-call-open.islands-basket.has-dock .islands-row > .island-buy { transition: width .45s var(--ease-emphasized, ease), padding .45s var(--ease-emphasized, ease),
+  background-color .3s, color .3s; }
+.islands-shade-edge { position: fixed; z-index: 18; left: 0; right: 0; bottom: 0; height: 2px; pointer-events: none;
+  background-color: var(--fixed-ink-14); opacity: 0; transition: opacity var(--duration-slow) var(--ease-standard, ease); }
+:root:not([data-theme="light"]) .islands-shade-edge { background-color: var(--fixed-black-60); }
+body.islands-shade-on .islands-shade-edge { opacity: 1; }
+@media (max-width: 767px) {
+  html body.islands-basket.has-dock:not(.islands-call-open) .islands-row > .island-buy { transform: none; opacity: 0; pointer-events: none; }
+}
+html body.islands-call-open.islands-basket.has-dock .island-buy > :not(.island-buy-face) { transition: none; opacity: 0; }
+html body.islands-call-closing .islands-row > .island-buy { transition: none; opacity: 0; }
+.islands-row { transition: translate 1s var(--ease-emphasized, cubic-bezier(.2, 0, 0, 1)), opacity .6s var(--ease-standard, ease); }
+html body.islands-out .islands-row { translate: 0 calc(100% + 48px); opacity: 0; pointer-events: none; }
+html body.islands-out .islands-row > * { pointer-events: none; }
+@media (max-width: 767px) {
+  html body.islands-basket.has-dock:not(.islands-in-form) .order-dock.is-on { gap: var(--space-12, 12px); padding-right: var(--space-12, 12px); }
+  html body.islands-basket.has-dock:not(.islands-in-form) .order-dock.is-on :is(.order-dock-pics, .order-dock-x) { display: none; }
+  html body.islands-basket.has-dock:not(.islands-in-form) .order-dock.is-on { justify-content: space-between; padding-left: var(--space-16, 16px); }
+}
+@media (pointer: coarse) and (max-width: 1279px), (hover: none) and (pointer: coarse) {
+  .islands-row :is(.island-buy, .island-call, .island-drop), .islands-row .btn { -webkit-backdrop-filter: none; backdrop-filter: none; }
+  body:not(.islands-call-open) .islands-row .island-buy { background-color: var(--fixed-paper-95); }
+}
+/* softer and wider (2026-11-22) */
+.island-buy { box-shadow: var(--float-shadow); }
+/* the second currency under the price (2026-11-24 / 11-26, the A1 landing: the hryvnia under the €): in the order dock's total,
+   at its right edge, and in the buy island's price line */
+.order-dock [data-dock="total"] .price-alt { display: block; margin: var(--space-4) 0 0; line-height: 1.2; text-align: left; }   /* on the left, under the total (2026-12-08 14:29) */
+.island-buy-txt .t-title .price-alt { display: block; margin: 2px 0 0; }
+
+/* ── THE OPTIONS (2026-12-08, Michael) ── */
+/* no phone: the call island out, the buy island the whole row */
+.islands-row > .island-call[hidden] { display: none; }
+body:not(.islands-call-open) .islands-row:not(:has(> .island-call:not([hidden]))) .island-buy { width: 100%; }
+/* THE DOCK'S WAY TO THE FORM (moved in from the A1 landing, 2026-12-08: its .lp-dock-go) — at the dock's end, the bar's height less its
+   8 top and bottom; not beside the form (the form is right there), not with an empty basket */
+.order-dock > .order-dock-go { flex: 0 0 auto; width: auto; min-width: 0; margin-left: 0; order: 5;
+  height: calc(var(--bar-h) - 2 * var(--space-8, 8px)); min-height: 0; padding-block: 0; padding-inline: var(--space-20, 20px); white-space: nowrap; }
+body.islands-in-form .order-dock-go, body:not(.islands-basket) .order-dock-go { display: none; }
+@media (max-width: 767px) {
+  html body.islands-basket.has-dock:not(.islands-in-form) .order-dock.is-on .order-dock-go { padding-inline: var(--space-16, 16px); }
+}
+/* the order dock coming back from the folded buy island: its contents come in once it has room (islands.js «…and back») */
+html body.islands-call-closing .order-dock > * { animation: islands-dock-in .45s var(--ease-standard, ease) both; }
+@keyframes islands-dock-in { 0%, 45% { opacity: 0; } 100% { opacity: 1; } }
+/* the buy island opening from the dock starts as the dock looks (islands.js «WITH SOMETHING IN THE BASKET») */
+@starting-style {
+  html body.islands-call-open.islands-basket.has-dock .islands-row > .island-buy { width: calc(100% - 2 * (56px + var(--space-8, 8px))); background-color: var(--fixed-paper-95); color: var(--ink, var(--fixed-ink)); }
+}
+/* WITHOUT THE BUY BUTTON (2026-12-08 09:34, Michael: «дополнительный класс без кнопки купить») — .island-buy.no-buy: the price
+   alone, as far from the right end as from the left; the whole island is the way to the form (islands.js: a tap does what its
+   button would) */
+.island-buy.no-buy > .btn { display: none; }
+.island-buy.no-buy { padding-right: var(--space-24); cursor: pointer; }
+@media (max-width: 767px) { .island-buy.no-buy { padding-right: var(--space-16); } }
+/* ONE PRICE ONLY (2026-12-08) — html.no-price-alt: no second price anywhere (the buy island, the order dock, the form); two is the default
+   wherever the page writes or counts one (.price-alt; order.js «THE SECOND PRICE») */
+html.no-price-alt :is(.island-buy, .order-dock, .order-form, [data-price-alt]) .price-alt { display: none; }
+/* the row's first rise off on a phone and a tablet, the AI drop's plate with it (2026-12-03; moved in from the A1 landing 2026-12-08) */
+@media (max-width: 1279px), (hover: none) and (pointer: coarse) {
+  .islands-row:is(.is-pre, .is-rising) :is(.island-buy, .island-call, .island-drop, .ai-drop) { transform: none !important; translate: none !important; opacity: 1 !important; transition: none !important; }
+}
+/* THE BAR FROM THE FIRST SCREEN (2026-12-08 10:41, Michael; islands.js) — a buy island with no row rises by the row's own move: 48 past
+   its height, 1 s, faded in .6 s */
+body > .island-buy { transition: transform 1s var(--ease-emphasized, cubic-bezier(.2, 0, 0, 1)), opacity .6s var(--ease-standard, ease); }
+body > .island-buy.is-away { transform: translate(-50%, calc(100% + 48px)); }

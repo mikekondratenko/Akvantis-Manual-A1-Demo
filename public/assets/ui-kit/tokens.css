@@ -125,6 +125,11 @@
   --frost-700  : rgba(40, 42, 42, .72);   /* --black-700, translucent */
   --frost-blur : blur(24px) saturate(120%);
   --frost-edge : inset 0 0 0 var(--hairline) var(--white-07);
+  /* THE BARS ON THE DARK (2026-12-08 16:23, Michael: «header и bottom bar … сливаются … frost эффект и немножечко их высветлить»): the head,
+     the buy bar, the order dock and the Google badge — a lighter glass over the page, its edge drawn */
+  --bar-glass      : rgba(62, 65, 65, .58);
+  --bar-glass-edge : inset 0 0 0 1px rgba(252, 255, 254, .12);
+  --float-shadow: 0 0 0 1px var(--fixed-ink-04), 0 24px 96px var(--fixed-ink-10), 0 6px 32px var(--fixed-ink-06);   /* the bars' one floating shadow: the head, the bottom bars (2026-12-06, the A1 landing's --lp-float) */
   /* A FILL HAS AN EDGE, ON EITHER THEME (2026-11-04): every grey surface — a plate, a section's card,
      the hero's sheet, the tabs' track, a choice — is drawn with a 1px line inside, for contrast against
      the page. On the dark ground it is the frost's own hairline (white at 7 %, ≈ #2E3030 on --black-900),
@@ -234,6 +239,10 @@
   --btn-tertiary-hover      : var(--white-20);
   --btn-tertiary-ink        : var(--ink);
   --btn-tertiary-edge       : none;
+  /* Ghost (2026-12-07, Michael 19:17: «в Dark обводки — прозрачностью, а не серым»): white with alpha, so the edge reads on any dark
+     ground, a photograph's too; at rest as the old --black-350 on the page (36 %), under the cursor as --black-200 (66 %) */
+  --btn-ghost-edge          : inset 0 0 0 1px rgba(252, 255, 254, .36);
+  --btn-ghost-edge-hover    : inset 0 0 0 1px rgba(252, 255, 254, .66);
   /* Solid — the primary of a button with no words (`.round-btn`, `.hotspot`; 2026-10-25): the
      page's ink, never the cyan — white on the dark ground, black on paper. */
   --btn-solid               : #FCFFFE;
@@ -348,6 +357,7 @@
   --text-13  : 13px;
   --text-14  : 14px;
   --text-16  : 16px;
+  --text-18  : 18px;   /* a question in a fold on a phone (2026-12-07, from the A1 landing; it wrote 18 with a fallback) */
   /* 20 (2026-10-29): h3 one step down on a phone — the step between 16 and 24 that had no size */
   --text-20  : 20px;
   --text-24  : 24px;
@@ -404,6 +414,7 @@
   --duration-fast    : 120ms;
   --duration-base    : 200ms;
   --duration-slow    : 280ms;
+  --duration-fold    : 360ms;   /* a fold opening and closing by its height (panel.css «FOLD BY HEIGHT», 2026-12-05: the A1 landing's, a little longer and easier than --duration-slow) */
   --duration-slower  : 500ms;
   --ease-standard    : cubic-bezier(.4, 0, .2, 1);
   --ease-emphasized  : cubic-bezier(.2, 0, 0, 1);
@@ -452,6 +463,8 @@
      edge, so a chosen card and a focused input draw the same line. */
   --choice             : var(--black-800);
   --choice-hover       : var(--black-700);
+  --choice-card-hover  : var(--black-700);   /* a card under the pointer (choice.css, 2026-12-07) */
+  --fold-rule          : rgba(255, 255, 255, .10);   /* the line between folds (section.css MOBILE FOLD); was paper's only */
   --choice-edge-on     : var(--accent);
   --choice-plate       : var(--black-800);   /* an open group's plate: black-900 merged with the step's tile (2026-10-25) */
   --choice-edge        : var(--tile-edge);   /* a card or a row at rest: the fill's edge (2026-11-04; was none on dark) */
@@ -645,6 +658,10 @@
    the frost (paper, translucent), the scrim (lighter — a dark one turns paper into a
    hole), the accent's ink (white on the deep cyan), the status inks (one step darker
    each: on white the dark theme's -400s are 1.7–2.8:1). */
+/* THE DARK PAGE'S BLACK BUTTON (2026-12-08 16:23, Michael: «кнопки, которые черные в белой теме, … бирюзовыми, primary в темной теме»): the
+   light page's black .btn-secondary is the cyan of .btn-primary on a dark page — the page only (html without data-theme="light"); a
+   block that asks for the dark on a light page (data-theme="dark": the white button over a photograph) keeps its own */
+:root:not([data-theme="light"]) { --btn-secondary: var(--cyan-500); --btn-secondary-hover: var(--cyan-400); --btn-secondary-ink: #FFFFFF; }
 [data-theme="light"] {
   /* ── THE SURFACES ON PAPER (2026-10-21, one step lighter again 2026-10-25) ──
      2026-10-21 moved the surface greys one step darker so a plate read on the page; 2026-10-25
@@ -722,6 +739,8 @@
   --btn-tertiary-hover      : var(--white-14);
   --btn-tertiary-ink        : var(--ink);
   --btn-tertiary-edge       : inset 0 0 0 1px var(--tile-edge);   /* the grey plate's edge (2026-10-31) */
+  --btn-ghost-edge          : inset 0 0 0 1px var(--black-350);   /* on paper as it was (2026-12-07) */
+  --btn-ghost-edge-hover    : inset 0 0 0 1px var(--field-edge-hover);
   --btn-outline             : #FFFFFF;
   --btn-outline-hover       : var(--black-700);
   --btn-outline-ink         : var(--ink);
@@ -755,6 +774,8 @@
   --choice           : var(--black-900);
   --choice-hover     : var(--black-700);
   --choice-card      : #FFFFFF;
+  --fold-rule        : rgba(17, 18, 17, .10);   /* the line between folds: a step lighter than --rule (Michael, 24.11) */
+  --choice-card-hover: #F4F5F6;   /* a white card under the pointer: the faint grey (the A1 landing's order form, 2026-12-07) */
   --choice-card-edge : rgba(17, 18, 17, .10);
   /* A LIGHT GREY FILL HAS AN EDGE (2026-10-31): every surface on --tile / --black-900 on paper — a row to
      choose, the tabs' track, the tertiary button, a plate, a section's card — is drawn with a 1px line a
@@ -779,6 +800,63 @@
   --focus-ring  : 2px solid var(--cyan-600);
   color-scheme  : light;
 }
+
+/* ── THE FIXED COLOURS (2026-12-05, Michael: «синк UI Kit и лендинга», backlog row 40–41) ──
+   The grey scale above turns over with the theme: on paper --white is #111211 and --black #FFFFFF. A page that
+   needs a colour that does NOT turn — the white card that stays white on a dark run of the page, the black call
+   button, a brand's own colour — had to write it as a number. These are those numbers, named once, the same on
+   either theme. Use them only where the colour must not follow the theme; anything that should follow it takes
+   the scale above. */
+:root {
+  --fixed-paper : #FCFFFE;   /* the kit's paper, on either theme */
+  --fixed-ink   : #111211;   /* the kit's ink, on either theme */
+  --fixed-white : #FFFFFF;   /* pure white: a photo's words, a plate that must read white */
+  --fixed-black : #000000;   /* pure black: a shadow's colour, a veil */
+  /* AVATAR TINTS (2026-12-07, from the A1 landing's reviews — Michael 2026-11-25): six soft grounds for a face's initials where there
+     is no photograph, the same on either theme (the initials in --fixed-ink on them) */
+  --avatar-1 : #E3EEF6;  --avatar-2 : #ECE6F6;  --avatar-3 : #E3F1E6;  --avatar-4 : #FAEBDD;  --avatar-5 : #F6E3E8;  --avatar-6 : #ECEEDD;
+
+  /* The brands' own colours — a messenger's or Google's mark is never re-tinted to the theme */
+  --brand-viber        : #7360F2;
+  --brand-telegram     : #2AABEE;
+  --brand-whatsapp     : #25D366;
+  --brand-google-yellow: #FBBC04;   /* the rating stars, as on Google */
+
+  /* ── THE FIXED ALPHA SCALE (2026-12-05, Michael: «шкала с округлением», row 42) ── one ramp of steps for each of the four
+     colours above, the same on either theme — the landing's ~45 hand-typed transparencies (55, 58, 60, 62, 66 …) rounded to it,
+     none moved by more than 5 %. A new veil takes a step of this ramp, not a new number. */
+  /* the ink at alpha: hairlines, washes, muted words on a light plate */
+  --fixed-ink-04: rgba(17, 18, 17, .04); --fixed-ink-06: rgba(17, 18, 17, .06); --fixed-ink-08: rgba(17, 18, 17, .08);
+  --fixed-ink-10: rgba(17, 18, 17, .10); --fixed-ink-12: rgba(17, 18, 17, .12); --fixed-ink-14: rgba(17, 18, 17, .14);
+  --fixed-ink-16: rgba(17, 18, 17, .16); --fixed-ink-20: rgba(17, 18, 17, .20); --fixed-ink-24: rgba(17, 18, 17, .24);
+  --fixed-ink-28: rgba(17, 18, 17, .28); --fixed-ink-32: rgba(17, 18, 17, .32); --fixed-ink-40: rgba(17, 18, 17, .40);
+  --fixed-ink-50: rgba(17, 18, 17, .50); --fixed-ink-60: rgba(17, 18, 17, .60); --fixed-ink-70: rgba(17, 18, 17, .70);
+  --fixed-ink-80: rgba(17, 18, 17, .80); --fixed-ink-90: rgba(17, 18, 17, .90); --fixed-ink-95: rgba(17, 18, 17, .95);
+  /* the paper at alpha: plates and words over a dark ground or a photo */
+  --fixed-paper-04: rgba(252, 255, 254, .04); --fixed-paper-06: rgba(252, 255, 254, .06); --fixed-paper-08: rgba(252, 255, 254, .08);
+  --fixed-paper-10: rgba(252, 255, 254, .10); --fixed-paper-12: rgba(252, 255, 254, .12); --fixed-paper-14: rgba(252, 255, 254, .14);
+  --fixed-paper-16: rgba(252, 255, 254, .16); --fixed-paper-20: rgba(252, 255, 254, .20); --fixed-paper-24: rgba(252, 255, 254, .24);
+  --fixed-paper-28: rgba(252, 255, 254, .28); --fixed-paper-32: rgba(252, 255, 254, .32); --fixed-paper-40: rgba(252, 255, 254, .40);
+  --fixed-paper-50: rgba(252, 255, 254, .50); --fixed-paper-60: rgba(252, 255, 254, .60); --fixed-paper-70: rgba(252, 255, 254, .70);
+  --fixed-paper-80: rgba(252, 255, 254, .80); --fixed-paper-90: rgba(252, 255, 254, .90); --fixed-paper-95: rgba(252, 255, 254, .95);
+  /* the light page's tile in either theme: a card on a plate that is always light (the order form's) under the mouse (2026-12-07) */
+  --fixed-tile: #F4F5F6;
+  /* pure black at alpha: shadows, and the veils under words on a photo */
+  --fixed-black-04: rgba(0, 0, 0, .04); --fixed-black-06: rgba(0, 0, 0, .06); --fixed-black-08: rgba(0, 0, 0, .08);
+  --fixed-black-10: rgba(0, 0, 0, .10); --fixed-black-12: rgba(0, 0, 0, .12); --fixed-black-14: rgba(0, 0, 0, .14);
+  --fixed-black-16: rgba(0, 0, 0, .16); --fixed-black-20: rgba(0, 0, 0, .20); --fixed-black-24: rgba(0, 0, 0, .24);
+  --fixed-black-28: rgba(0, 0, 0, .28); --fixed-black-32: rgba(0, 0, 0, .32); --fixed-black-40: rgba(0, 0, 0, .40);
+  --fixed-black-50: rgba(0, 0, 0, .50); --fixed-black-60: rgba(0, 0, 0, .60); --fixed-black-70: rgba(0, 0, 0, .70);
+  --fixed-black-80: rgba(0, 0, 0, .80); --fixed-black-90: rgba(0, 0, 0, .90); --fixed-black-95: rgba(0, 0, 0, .95);
+  /* pure white at alpha: highlights over a photo */
+  --fixed-white-04: rgba(255, 255, 255, .04); --fixed-white-06: rgba(255, 255, 255, .06); --fixed-white-08: rgba(255, 255, 255, .08);
+  --fixed-white-10: rgba(255, 255, 255, .10); --fixed-white-12: rgba(255, 255, 255, .12); --fixed-white-14: rgba(255, 255, 255, .14);
+  --fixed-white-16: rgba(255, 255, 255, .16); --fixed-white-20: rgba(255, 255, 255, .20); --fixed-white-24: rgba(255, 255, 255, .24);
+  --fixed-white-28: rgba(255, 255, 255, .28); --fixed-white-32: rgba(255, 255, 255, .32); --fixed-white-40: rgba(255, 255, 255, .40);
+  --fixed-white-50: rgba(255, 255, 255, .50); --fixed-white-60: rgba(255, 255, 255, .60); --fixed-white-70: rgba(255, 255, 255, .70);
+  --fixed-white-80: rgba(255, 255, 255, .80); --fixed-white-90: rgba(255, 255, 255, .90); --fixed-white-95: rgba(255, 255, 255, .95);
+}
+
 [data-theme="light"] body { color-scheme: light; }
 
 /* ── ONE FOCUS RING (2026-10-10) ──
@@ -792,7 +870,7 @@
    transition fires no `transitionend`, and a script waiting for one would wait forever. */
 @media (prefers-reduced-motion: reduce) {
   :root {
-    --duration-instant: 1ms; --duration-fast: 1ms; --duration-base: 1ms;
+    --duration-instant: 1ms; --duration-fast: 1ms; --duration-base: 1ms; --duration-fold: 1ms;
     --duration-slow: 1ms; --duration-slower: 1ms;
   }
 }

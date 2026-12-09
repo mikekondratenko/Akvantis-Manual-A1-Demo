@@ -15,6 +15,7 @@
    OFF     option[data-off-when="name=value"]: that option is disabled while the radio is taken —
            Ukraine while AKVANTIS service is (Germany and Poland only); data-off-note
            is added to its words while it is off.
+   NEED    data-need-or-count on a step: its data-need choice, or any count over 0 in it, will do (2026-11-24).
    WHEN    [data-when="name=value"] (or «a=b&c=d», all of them; «name=x|y», either value — 2026-11-03, trade-in with the two installers; a select answers as a radio does) is there only while that radio is taken; [data-when-not] only
            while it is not — the delivery that the installer brings, the address a pickup does not
            need. A field hidden so is not checked and not sent.
@@ -37,8 +38,12 @@
            (popup.css, .btn-danger) — «Keep» is the default and Esc, a click past the plate; «Yes, cancel»
            resets the form (form.reset: choices, counts, fields, the code, the photos, the name on the
            towel), locks the steps after the first and opens the first. The bar goes down with nothing chosen.
+   REMOVE  (2026-11-24) each priced thing in the bar wears a black disc with a small × (.order-dock-rm) on its last picture:
+           the same popup asks («Remove from the order?», the thing's name), then its choice is let go / its count goes to 0.
+           A gift of a code and a choice with no price (the A1's colour alone) have none.
    PAY     form[data-pay-url="/api/pay"]: on send the order (FormData — hidden rows are disabled, so left
            out) goes to that address; the answer's pageUrl (monobank's payment page) is opened.
+   DRAFT   (2026-11-26) the form kept for the tab and put back on the browser's Back — see the block «DRAFT» in init().
    SKIP    [data-skip] in an optional step: the counts back to 0, then Next (2026-10-29).
    GATE    [data-next] is disabled until its step is complete: the choice (data-need) and the
            required fields in use. Nothing required → open (Akvantis Club). [data-pay] is disabled
@@ -59,7 +64,8 @@
            visitor's own card and grew over Pay, Apple's hid itself off Safari). A PROTOTYPE: not wired to the wallets — a
            press sends the form as Pay does, to monobank's page, which offers Apple Pay / Google Pay
            itself. Paying in the button needs merchant certificates (docs/order-form-questions.md 5.7).
-   REVIEW  form[data-review-url="/api/review"] (2026-11-07): with Trade-in ticked the order is not paid — it goes there
+   REVIEW  form[data-review-url="/api/review"] (2026-11-07): with Trade-in ticked (2026-11-25: or AKVANTIS Service to a town not
+           in its list, svc_city_listed=no — the button reads «Send the order») the order is not paid — it goes there
            (with its photos) for AKVANTIS to check first; the button reads «Send for review», the answer { order, key }
            takes the buyer to thanks.html?review=…#k=…, where it is paid once approved (A1 landing, src/review.js).
    PHOTOS  a picture to attach is the kit's photo.js (.photo-drop): its error is the file input's own
@@ -126,6 +132,9 @@
     var live = function (i) { return !i.disabled && !i.closest('[hidden]'); };
     var valOf = function (n) { var sel = $$(form, 'select[name="' + n + '"]').filter(live)[0]; if (sel) return sel.value;   /* a select answers too: data-when="country=UA" — the one in use, when several share a name (2026-10-29: a pickup point per city) */
       var i = $$(form, 'input[name="' + n + '"]:checked').filter(live)[0]; return i ? i.value : ''; };
+    /* REVIEW (2026-11-25): a town not in the installers' list (input[name=svc_city_listed] = no, the A1 landing) goes the same way */
+    var toReview = function () { return !!form.dataset.reviewUrl && (valOf('tradein') === 'yes'
+      || (valOf('delivery') === 'AKVANTIS service' && $$(form, 'input[name="svc_city_listed"]').filter(live).some(function (i) { return i.value === 'no'; }))); };
     var cond = function (c) { return c.split('&').every(function (t) { var k = t.split('='); return k.slice(1).join('=').split('|').indexOf(valOf(k[0])) >= 0; }); };   /* «a=b&c=d»: all of them; «a=b|c»: either (2026-11-03) */
     var reached = 0;
     /* a GIFT code taken and still in the order (its field not put away by a condition — CODE below) */
@@ -210,27 +219,35 @@
          A picture that a later card shows again goes (data-dock-key, else data-device-pic: the colour's A1 gives way to
          the bundle's, which already wears that colour). With the alternative on (filters only) the counts alone. */
       var wasOf = function (el) { var w = el && el.querySelector('.choice-was'); return w ? +(w.dataset.was || w.textContent.replace(/[^\d.]/g, '')) || 0 : 0; };   /* data-was: the struck price in € */
-      var items = [], was = 0;
+      var items = [], tail = [], was = 0;
       if (!on) steps().forEach(function (s) {
         $$(s, 'input:checked:not(:disabled):not([data-alt])').filter(live).forEach(function (i) {
           var card = i.closest('.choice'); if (!card) return;
           var ps = $$(card, '.choice-pic');
           /* a card with no picture can name one for the bar: data-dock-pic="…src" (AKVANTIS service: the van), or
              data-dock-mark — its own sign (.choice-mark: a partner's mark, dark and light) (2026-11-22) */
-          if (!ps.length && card.dataset.dockPic) { var im = document.createElement('img'); im.src = card.dataset.dockPic; im.alt = ''; ps = [im]; }
+          var svc = !ps.length && (card.dataset.dockPic || 'dockMark' in card.dataset);   /* a service: always last in the bar (2026-11-24, Michael) */
+          if (!ps.length && card.dataset.dockPic) { var im = document.createElement('img'); im.src = card.dataset.dockPic; im.alt = ''; if ('dockWide' in card.dataset) im.className = 'is-wide'; ps = [im]; }   /* data-dock-wide: a wide picture, twice the square (2026-12-06, the A1 landing's van) */
           if (!ps.length && 'dockMark' in card.dataset) ps = $$(card, '.choice-mark').slice(0, 1);
           if (!ps.length) return;
-          items.push({ pics: ps, n: 1, name: label(i) });
+          (svc ? tail : items).push({ pics: ps, n: 1, name: label(i), rm: card.hasAttribute('data-price') || svc ? function () { i.checked = false; fire(i); } : null });
           var w0 = wasOf(card); if (w0) was += w0 - (+card.dataset.price || 0); }); });
       $$(form, '.choice.is-count.is-on').forEach(function (c) { if (c.closest('[hidden]')) return;
         var i = c.querySelector('input[type=number]'), n = +i.value || 0; if (!n) return;
-        items.push({ pics: $$(c, '.choice-pic').slice(0, 1), n: n, name: label(i) });
+        items.push({ pics: $$(c, '.choice-pic').slice(0, 1), n: n, name: label(i), rm: function () { i.value = 0; fire(i); if (window.Choice && Choice.sync) Choice.sync(c); } });
         var w = wasOf(c); if (w) was += (w - (+c.dataset.price || 0)) * n; });
+      /* A CODE'S GIFT IN THE BAR (2026-11-24, Michael): .order-code[data-code-gift-pic="…src"] — while the code is taken its gift
+         joins the pictures (A1 + van + prefilter I); the summary already names it (Gift · … · Free) */
+      var gbox = form.querySelector('.order-code[data-code-gift-pic]');
+      if (!on && gbox && giftOn()) { var gim = document.createElement('img'); gim.src = gbox.dataset.codeGiftPic; gim.alt = '';
+        items.push({ pics: [gim], n: 1, name: T('Gift') + ': ' + T(form.dataset.codeGift) }); }
+      items = items.concat(tail);
       var keyOf = function (p) { return p.dataset.dockKey || p.dataset.devicePic || ''; }, later = {};
       for (var ii = items.length - 1; ii >= 0; ii--) {
         items[ii].pics = items[ii].pics.filter(function (p) { var k = keyOf(p); if (!k) return true; if (later[k]) return false; later[k] = 1; return true; });
         if (!items[ii].pics.length) items.splice(ii, 1); }
-      var chosen = ('touched' in form.dataset) && (on ? counted(first).length > 0 : !!pick || items.length > 0);
+      var priced = pick && pick.closest('[data-price]');   /* 2026-11-24: a pick with no price (the A1's colour alone, a hidden radio) is not an order — no empty «€0.00» bar */
+      var chosen = ('touched' in form.dataset) && (on ? counted(first).length > 0 : !!priced || items.length > 0);
       if (dock) { dock.classList.toggle('is-on', chosen); document.body.classList.toggle('has-dock', chosen); }
       var sum = 0, open = false, off = 0, kg = 0, ship = 0;   /* off: the discounts taken (a negative data-price — trade-in); kg: data-kg of what is chosen; ship: the delivery's price */
       $$(form, 'input:checked:not(:disabled):not([data-alt])').filter(live).forEach(function (i) {
@@ -248,8 +265,8 @@
       form.dataset.kg = Math.round(kg * 10) / 10; form.dataset.goods = open ? '' : sum + codeOff - ship;
       form.dataset.sum = open || !chosen ? '' : sum;   /* the total in €, for the Google Pay sheet (WALLET) */
       var plan = valOf('payment'), inParts = plan && plan !== 'full';
-      var review = !!form.dataset.reviewUrl && valOf('tradein') === 'yes';   /* REVIEW: Trade-in is checked before it is paid */
-      var pay = form.querySelector('[data-pay]'); if (pay && !pay.classList.contains('is-loading')) word(pay).textContent = review ? T('Send for review') : inParts ? T('Apply for {n} payments', { n: plan }) : chosen ? T('Pay {sum}', { sum: sumTxt }) : T('Pay');
+      var review = toReview();   /* REVIEW: Trade-in, or a town off the installers' list, is checked before it is paid */
+      var pay = form.querySelector('[data-pay]'); if (pay && !pay.classList.contains('is-loading')) word(pay).textContent = review ? T(valOf('tradein') === 'yes' ? 'Send for review' : 'Send the order') : inParts ? T('Apply for {n} payments', { n: plan }) : chosen ? T('Pay {sum}', { sum: sumTxt }) : T('Pay');
       /* [data-per-month="10"]: the total over that many parts, «408 грн / міс.» — the row's price on the right, as a
          delivery's (2026-11-03: was a line under the name with «· 10 × with monobank»; the name already says how many).
          [data-pay-total]: the whole sum, in the «Pay in full» row. Nothing chosen or a price on request: empty. */
@@ -279,6 +296,13 @@
         var box = document.createElement('span'); box.className = 'order-dock-item';
         var c = p.cloneNode(true); c.removeAttribute('id'); if (c.tagName === 'IMG') c.alt = it.name; box.appendChild(c);
         if (it.n > 1 && k === 0) { var b = document.createElement('b'); b.className = 'order-dock-n'; b.textContent = it.n + '×'; box.appendChild(b); }
+        /* REMOVE (2026-11-24, Michael): a black disc with a small × on the item's last picture — a popup asks first */
+        if (it.rm && k === it.pics.length - 1) { var r = document.createElement('button'); r.type = 'button'; r.className = 'order-dock-rm';
+          r.setAttribute('aria-label', T('Remove {name}', { name: it.name }));
+          r.innerHTML = window.KitIcons ? KitIcons.svg('x', { size: 10 }) : '×';
+          r.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation();
+            ask({ title: T('Remove from the order?'), text: it.name, pics: it.pics, yes: T('Yes, remove') }, it.rm); });
+          box.appendChild(r); box.classList.add('has-rm'); }
         holder.appendChild(box); }); });
       var nameEl2 = dock.querySelector('[data-dock="name"]'), subEl = dock.querySelector('[data-dock="sub"]');
       if (nameEl2) nameEl2.textContent = ''; if (subEl) subEl.textContent = '';
@@ -342,6 +366,7 @@
     }
     var passes = function (s) { var n = s.dataset.need; if (!n) return true;
       if (altOn(s)) return counted(s).length > 0;
+      if ('needOrCount' in s.dataset && counted(s).length) return true;   /* data-need-or-count (2026-11-24): the choice, or anything counted in the step instead (the A1 landing's one basket) */
       if (!$$(form, 'input[name="' + n + '"]').filter(live).length) return true;   /* nothing to choose here now */
       return !!form.querySelector('input[name="' + n + '"]:checked:not(:disabled)'); };
     var hintOf = function (s) { return T((altOn(s) && s.dataset.altHint) || s.dataset.hint || 'Choose one first'); };
@@ -351,7 +376,9 @@
       if (off && b.getAttribute('aria-expanded') === 'true') acc(b, false); }); };
     var openStep = function (step) {
       steps().forEach(function (s) { acc(s.querySelector('.panel-title'), s === step); });
-      setTimeout(function () { step.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 260);
+      /* glide.js when the page has it (2026-11-24): it follows the step while the one above folds shut — a scrollIntoView
+         aimed once, at where the step was, and the page then slid back as the fold above closed («a reverse» on a phone) */
+      setTimeout(function () { if (window.KitGlide) KitGlide(step); else step.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, window.KitGlide ? 30 : 260);
     };
     var hint = function (s, msg) {
       var h = s.querySelector('.order-hint');
@@ -380,6 +407,61 @@
     form.addEventListener('change', function (e) { if (e.isTrusted) form.dataset.touched = ''; steps().forEach(function (s) { if (passes(s)) hint(s, ''); }); update(); lock(); });
     form.addEventListener('input', function (e) { if (e.isTrusted) form.dataset.touched = '';   /* the visitor's own, not a script's (a reset's clicks) */ steps().forEach(function (s) { if (passes(s)) hint(s, ''); }); update(); });
     update(); lock(); ready = true;
+
+    /* DRAFT (2026-11-26, Michael: «gone to monobank's page and then back — the page where it was, on the form, the basket
+       not reset»). The form is kept for this tab (sessionStorage, «kit-order:<page>#<form>»): every field's value and check,
+       how far the steps were reached and the one open — written on each change and on sending. Coming back to the page
+       by the browser's Back (a payment page, Privat24, the thanks page) puts it all back and brings the open step to the
+       screen. A page kept whole by the browser (back-forward cache) needs none of it. A cancel (the bar's ×) forgets it. */
+    var DK = 'kit-order:' + location.pathname + '#' + form.id, fields = function () { return $$(form, 'input, select, textarea'); };
+    var keep = function () { try {
+      var open = steps().filter(function (s) { return s.querySelector('.panel-title').getAttribute('aria-expanded') === 'true'; })[0];
+      var f = fields().map(function (el) { if (!el.name || el.type === 'file' || el.type === 'password' || String(el.value).length > 20000) return null;
+        return [el.name, el.type === 'checkbox' || el.type === 'radio' ? (el.checked ? 1 : 0) : el.value]; });
+      var draft = JSON.stringify({ at: Date.now(), r: reached, o: open ? steps().indexOf(open) : -1, f: f });
+      sessionStorage.setItem(DK, draft); localStorage.setItem(DK, draft);   /* this tab, and a return in another tab within KEEP_H (2026-11-27) */
+    } catch (e) {} };
+    var kt = 0, keepSoon = function () { clearTimeout(kt); kt = setTimeout(keep, 250); };
+    form.addEventListener('change', keepSoon); form.addEventListener('input', keepSoon);
+    form.addEventListener('click', function (e) { if (e.target.closest('[data-next], .panel-title')) setTimeout(keep, 400); });
+    form.addEventListener('submit', keep, true);
+    form.addEventListener('reset', function () { try { sessionStorage.removeItem(DK); localStorage.removeItem(DK); } catch (e) {} });
+    (function restore () {
+      /* (2026-11-27 17:49, Michael: «coming back from the payment page everything is reset — keep the place and the basket»)
+         Any return to the page puts the draft back — not only the browser's Back: the payment page's «back to the shop», the
+         thanks page's link, a reload, the address typed again, another tab within KEEP_H hours. A paid order forgets it
+         (thanks.html clears every «kit-order:» key), the bar's × too. The form inside a closed fold (the landing's «Замовлення»)
+         opens its fold first, so the open step can come to the screen. */
+      var KEEP_H = 48, d = null;
+      try { d = JSON.parse(sessionStorage.getItem(DK) || 'null'); } catch (e) {}
+      if (!d) { try { d = JSON.parse(localStorage.getItem(DK) || 'null'); } catch (e) {} if (d && !(d.at && Date.now() - d.at < KEEP_H * 3600e3)) d = null; }
+      if (!d || !d.f) return;
+      var any = d.f.some(function (v) { return v && v[1] && v[1] !== '0' && v[1] !== 0; }) || (d.r || 0) > 0;
+      if (!any) return;
+      /* (18:50, Michael: «the page now scrolls to the form by itself on a desktop») — the basket always comes back, but the page is
+         taken to the form only on a RETURN: the browser's Back, from a bank's page or the thanks page, or ?resume. A fresh visit or a
+         reload stays where it opens (a reload keeps its own scroll). */
+      var nav = (performance.getEntriesByType && performance.getEntriesByType('navigation')[0]) || {}, ref = document.referrer || '';
+      var back = nav.type === 'back_forward' || /[?&]resume\b/.test(location.search) || /thanks\.html/.test(ref)
+        || /(^|\.)(monobank\.ua|mbnk\.biz|mono\.bank|privatbank\.ua|privat24\.ua|checkout\.stripe\.com)(\/|:|$)/.test(ref.replace(/^https?:\/\//, ''));
+      var openFold = function () { if (!back) return; var fold = form.closest('.mfold'), ft = fold && fold.querySelector(':scope > button.panel-title');
+        if (ft && ft.getAttribute('aria-expanded') !== 'true') ft.click(); };
+      openFold();
+      var put = function () { var all = fields(); d.f.forEach(function (v, k) { var el = all[k]; if (!v || !el || el.name !== v[0]) return;
+        if (el.type === 'checkbox' || el.type === 'radio') { if (el.checked !== !!v[1]) { el.checked = !!v[1]; el.dispatchEvent(new Event('change', { bubbles: true })); } }
+        else if (el.value !== v[1]) { el.value = v[1]; el.dispatchEvent(new Event('input', { bubbles: true })); el.dispatchEvent(new Event('change', { bubbles: true })); } }); };
+      form.dataset.touched = '';   /* the bar (DOCK) comes up as it was — it waits for the visitor's first touch */
+      put(); update(); put();   /* twice: a choice shows the group the next field is in (data-when) */
+      if (window.Choice) Choice.sync(form);
+      reached = Math.max(reached, d.r || 0); update(); lock(); gate();
+      var s = steps()[d.o];
+      if (s) { steps().forEach(function (x) { acc(x.querySelector('.panel-title'), x === s); });
+        var go = function () { if (!back) return; openFold(); s.scrollIntoView({ block: 'start' }); };   /* the fold may be built after this script (mobile-fold.js) */
+        /* after the steps have folded (the first one shut above it moves it up) and again once the page's pictures are in */
+        setTimeout(go, 700); addEventListener('load', function () { setTimeout(go, 700); }, { once: true }); }
+      else { var toForm = function () { if (!back) return; openFold(); form.scrollIntoView({ block: 'start' }); };   /* no step open: the form itself */
+        setTimeout(toForm, 700); addEventListener('load', function () { setTimeout(toForm, 700); }, { once: true }); }
+    })();
 
     /* send */
     var send = form.querySelector('[type=submit]'), notice = form.querySelector('.notice'), sendTxt = send ? word(send).textContent : '';
@@ -414,7 +496,7 @@
       var lead = Object.fromEntries(new FormData(form)); lead.page = location.href; lead.lang = lang;
       /* REVIEW (2026-11-07): Trade-in ticked → the order (photos and all) goes to AKVANTIS to check; paid on thanks.html once approved.
          Before the wallet: Google Pay with Trade-in is sent for review too. */
-      if (form.dataset.reviewUrl && valOf('tradein') === 'yes') {
+      if (toReview()) {
         if (notice) notice.hidden = true; busy(true); word(send).textContent = T('Sending');
         fetch(form.dataset.reviewUrl, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(lead) })
           .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok || !j.order) throw new Error(j.error || r.status); return j; }); })
@@ -523,13 +605,45 @@
       steps().forEach(function (s) { hint(s, ''); });
       update(); }, 0); });
 
+    /* an input changed by the bar (REMOVE): the card's own listeners and the recount hear it */
+    function fire (i) { i.dispatchEvent(new Event('input', { bubbles: true })); i.dispatchEvent(new Event('change', { bubbles: true })); }
+    /* ASK (2026-11-03, a helper since 2026-11-24): the popup that confirms — «Keep» the default, Esc and a click past the
+       plate; the confirming button does it — black, on the right; «Keep» pale on the left, no red (the A1 landing, 2026-11-25, Michael:
+       «справа у нас всегда подтверждающее действие»; in the kit 2026-12-08). Used by CANCEL and REMOVE. */
+    var pop = null, popId = (form.id || 'order') + '-ask';
+    function ask (o, yesFn) {
+      if (!pop) {
+        pop = document.createElement('div'); pop.className = 'popup-overlay'; pop.hidden = true;
+        pop.innerHTML = '<div class="popup is-start order-cancel-pop" role="alertdialog" aria-modal="true" aria-labelledby="' + popId + '-t" aria-describedby="' + popId + '-d">'
+          + '<button class="icon-btn popup-close" type="button" data-keep>' + (window.KitIcons ? KitIcons.svg('x', { size: 16 }) : '×') + '</button>'   /* the ✕ = Keep (2026-11-04) */
+          + '<div class="popup-header"><div class="popup-title" id="' + popId + '-t"></div><div class="order-ask-item"><span class="order-ask-pics" aria-hidden="true"></span><div class="popup-text" id="' + popId + '-d"></div></div></div>'
+          + '<div class="popup-actions"><button class="btn btn-tertiary" type="button" data-keep></button><button class="btn btn-secondary" type="button" data-drop></button></div></div>';
+        document.body.appendChild(pop);
+      }
+      pop.querySelector('.popup-title').textContent = o.title;
+      var txt = pop.querySelector('.popup-text'); txt.textContent = o.text || ''; txt.hidden = !o.text;
+      /* the item's pictures beside its name (2026-11-25, Michael: «давай сюда добавим еще картинку товара») — REMOVE passes them */
+      var pics = pop.querySelector('.order-ask-pics'); pics.innerHTML = ''; (o.pics || []).forEach(function (p) {
+        var b = document.createElement('span'); b.className = 'order-dock-item'; var c = p.cloneNode(true); c.removeAttribute('id'); b.appendChild(c); pics.appendChild(b); });
+      pics.hidden = !pics.firstChild;
+      var keep = pop.querySelector('.popup-actions [data-keep]'), go = pop.querySelector('[data-drop]'), back = document.activeElement;
+      keep.textContent = T('Keep'); go.textContent = o.yes; pop.querySelector('.popup-close').setAttribute('aria-label', T('Close'));
+      var end = function (yes) { pop.hidden = true; pop.onclick = null; document.removeEventListener('keydown', key, true);
+        if (yes) yesFn(); else if (back && back.focus && document.contains(back)) back.focus(); };
+      var key = function (e) {
+        if (e.key === 'Escape') { e.preventDefault(); end(false); }
+        else if (e.key === 'Tab') { e.preventDefault(); (document.activeElement === keep ? go : keep).focus(); } };   /* the focus stays in the popup */
+      pop.onclick = function (e) { if (e.target === pop || e.target.closest('[data-keep]')) end(false); else if (e.target.closest('[data-drop]')) end(true); };
+      document.addEventListener('keydown', key, true);
+      pop.hidden = false; setTimeout(function () { keep.focus(); }, 0);
+    }
+
     /* CANCEL (2026-11-03): see the head of this file. */
     if (dock) (function () {
       var x = dock.querySelector('[data-dock-cancel]');
       if (!x) { x = document.createElement('button'); x.type = 'button'; x.className = 'icon-btn icon-btn-md order-dock-x'; x.setAttribute('data-dock-cancel', ''); dock.appendChild(x); }
       if (!x.innerHTML.trim()) x.innerHTML = window.KitIcons ? KitIcons.svg('x', { size: 20 }) : '×';
       x.setAttribute('aria-label', T('Cancel the order'));
-      var pop = null, id = (form.id || 'order') + '-cancel';
       var drop = function () {
         if (notice) notice.hidden = true;
         form.reset();
@@ -540,26 +654,7 @@
         }, 0);
       };
       x.addEventListener('click', function () {
-        if (!pop) {
-          pop = document.createElement('div'); pop.className = 'popup-overlay'; pop.hidden = true;
-          pop.innerHTML = '<div class="popup is-start order-cancel-pop" role="alertdialog" aria-modal="true" aria-labelledby="' + id + '-t" aria-describedby="' + id + '-d">'
-            + '<button class="icon-btn popup-close" type="button" data-keep>' + (window.KitIcons ? KitIcons.svg('x', { size: 16 }) : '×') + '</button>'   /* the ✕ = Keep (2026-11-04) */
-            + '<div class="popup-header"><div class="popup-title" id="' + id + '-t"></div><div class="popup-text" id="' + id + '-d"></div></div>'
-            + '<div class="popup-actions"><button class="btn btn-tertiary" type="button" data-keep></button><button class="btn btn-danger" type="button" data-drop></button></div></div>';
-          document.body.appendChild(pop);
-        }
-        pop.querySelector('.popup-title').textContent = T('Cancel the order?');
-        pop.querySelector('.popup-text').textContent = T('Everything you have chosen and filled in will be cleared.');
-        var keep = pop.querySelector('.popup-actions [data-keep]'), go = pop.querySelector('[data-drop]'), back = document.activeElement;
-        keep.textContent = T('Keep'); go.textContent = T('Yes, cancel');   /* «Так, скасувати» (2026-11-04; was «Cancel order») */ pop.querySelector('.popup-close').setAttribute('aria-label', T('Close'));
-        var end = function (yes) { pop.hidden = true; pop.onclick = null; document.removeEventListener('keydown', key, true);
-          if (yes) drop(); else if (back && back.focus) back.focus(); };
-        var key = function (e) {
-          if (e.key === 'Escape') { e.preventDefault(); end(false); }
-          else if (e.key === 'Tab') { e.preventDefault(); (document.activeElement === keep ? go : keep).focus(); } };   /* the focus stays in the popup */
-        pop.onclick = function (e) { if (e.target === pop || e.target.closest('[data-keep]')) end(false); else if (e.target.closest('[data-drop]')) end(true); };
-        document.addEventListener('keydown', key, true);
-        pop.hidden = false; setTimeout(function () { keep.focus(); }, 0);
+        ask({ title: T('Cancel the order?'), text: T('Everything you have chosen and filled in will be cleared.'), yes: T('Yes, cancel') }, drop);   /* «Так, скасувати» (2026-11-04; was «Cancel order») */
       });
     })();
 
@@ -593,7 +688,9 @@
           line.innerHTML = '<i data-icon="' + (kind === 'success' ? 'circle-check' : 'circle-alert') + '" data-size="13"></i>' + esc(msg); box.appendChild(line);
           if (window.KitIcons && KitIcons.render) KitIcons.render(line); }
       };
-      open.addEventListener('click', function () { slide(open, false); slide(row, true); f.focus(); });   /* the link gives way to the field, as a fold (2026-10-31) */
+      open.addEventListener('click', function () { slide(open, false); slide(row, true);
+        if ('whenOff' in f.dataset) { delete f.dataset.whenOff; f.disabled = false; }   /* 2026-11-24: the closed row inside a [data-when-not] island had left the field off (WHEN) — it could not be typed in */
+        f.focus(); });   /* the link gives way to the field, as a fold (2026-10-31) */
       close.addEventListener('click', function () { slide(row, false); slide(open, true); f.value = ''; state(''); take(''); open.focus(); });
       form.addEventListener('reset', function () { setTimeout(function () { if (form.dataset.code || !row.hidden) { slide(row, false); slide(open, true); f.value = ''; state(''); take(''); } }, 0); });   /* CANCEL: the code put back */
       f.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); apply.click(); } });
@@ -619,4 +716,35 @@
 
   var go = function () { $$(document, 'form.order-form').forEach(init); };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', go); else go();
+})();
+
+/* ═══ THE SECOND PRICE (2026-11-24, the A1 landing «THE HRYVNIA IN THE FORM»; in the kit 2026-12-08, Michael 09:35: «в корзине не
+   отображаются 2 цены в режиме 2-х цен») ═══ A price in the form's own currency gets the other one under it, grey and smaller
+   (.price-alt): a € form charged in hryvnia (form[data-uah-rate]) the hryvnia at that rate; a form counting in another currency
+   (data-currency, data-rate) the € it stands for. Written again whenever the price is: the instalment per month ([data-per-month]),
+   the full payment ([data-pay-total]), the order dock's total ([data-dock="total"]) and any [data-price-alt] on the page (the buy
+   island's price). A price already carrying its .price-alt (written in the markup) is left as it is. One price only: html.no-price-alt. */
+(function () {
+  var run = function () {
+    var form = document.querySelector('form.order-form'); if (!form) return;
+    var cur = form.dataset.currency, rate = +form.dataset.rate, uah = +form.dataset.uahRate;
+    var other = cur && cur !== 'EUR' && rate; if (!other && !uah) return;
+    var grn = new Intl.NumberFormat('uk-UA', { maximumFractionDigits: 0 });
+    var add = function (el) {
+      if (!el || el.querySelector('.price-alt')) return;
+      var t = el.textContent, per = /\/\s*\S+\s*$/.exec(t), s = document.createElement('span'), m, n;
+      s.className = 'price-alt t-small';
+      if (other) { m = t.match(/\d[\d\s\u00a0\u202f.,]*/); if (!m) return;
+        n = parseFloat(m[0].replace(/[\s\u00a0\u202f]/g, '').replace(',', '.')); if (!isFinite(n)) return;
+        s.textContent = '€' + Math.round(n / rate) + (per ? ' ' + per[0] : ''); }
+      else { m = t.match(/€\s?([\d\s.,]+)/); if (!m) return;
+        n = parseFloat(m[1].replace(/\s/g, '').replace(',', '.')); if (!isFinite(n)) return;
+        s.textContent = grn.format(Math.round(n * uah)) + '\u00a0грн' + (per ? ' ' + per[0] : ''); }
+      el.appendChild(s);
+    };
+    var els = [].slice.call(form.querySelectorAll('[data-per-month], [data-pay-total]')).concat([document.querySelector('[data-dock="total"]')])
+      .concat([].slice.call(document.querySelectorAll('[data-price-alt]'))).filter(Boolean);
+    els.forEach(function (el) { add(el); new MutationObserver(function () { add(el); }).observe(el, { childList: true, characterData: true, subtree: true }); });
+  };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', run); else run();
 })();

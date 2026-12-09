@@ -145,6 +145,16 @@ button.panel-title[aria-expanded="true"] { border-radius: var(--radius-16) var(-
 
 .panel-body { display: flex; flex-direction: column; gap: var(--space-16); }
 
+/* ── FOLD BY HEIGHT (2026-12-05, from the A1 landing — Michael: «в телеграмном браузере аккордеоны открываются рывками»; «в адаптивах
+   рывками») ── the fold above opens by interpolating grid-template-rows 0fr → 1fr; some engines (Telegram's in-app browser) step that
+   interpolation instead of running it, and a tall fold starts with a jump. Where accordion.js runs, every fold it watches carries
+   .is-px and opens by its plain height in pixels — 0 to the content's measured height, then auto (.is-done) — the one transition every
+   engine runs smoothly; while it moves the fold clips, so nothing spills over the next row. A page without accordion.js keeps the
+   grid fold above, unchanged. */
+.panel-fold.is-px { display: block; height: 0; overflow: hidden; transition: height var(--duration-fold) var(--ease-standard); }
+.panel-fold.is-px.is-done { height: auto; overflow: visible; }
+.panel-fold.is-px > * { overflow: visible; }
+
 /* ── LINE (2026-10-26) ── `.plate.is-line`: the collapsible plate without its plate — no fill at rest,
    a plate under the cursor while closed only (2026-10-26 17:00), none open, and no divider
    (a hairline under an open answer was tried and taken out the same day). The strip, the inset, the
@@ -156,6 +166,6 @@ button.panel-title[aria-expanded="true"] { border-radius: var(--radius-16) var(-
 .panel-body[hidden] { display: none; }
 
 @media (prefers-reduced-motion: reduce) {
-  .panel-fold { transition: none; }
+  .panel-fold, .panel-fold.is-px { transition: none; }
   .panel-chevron { transition: none; }
 }

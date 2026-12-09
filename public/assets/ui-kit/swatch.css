@@ -260,3 +260,6 @@
 /* On paper the chosen ring is the accent's darker step, as every chosen edge there (2026-10-25,
    the edge audit): --cyan-500 on white is 2.4:1, --cyan-600 is 3.8:1. */
 [data-theme="light"] .swatch-btn { --accent: var(--cyan-600); }
+/* A FINGER'S FIELD (2026-12-06, from the A1 landing): on a phone a disc takes a tap 4 past its edge (8 in the order form) — an
+   invisible field, nothing changes to the eye; every control at least 44 to a finger */
+@media (max-width: 767px) { .swatch-btn::before { content: ''; position: absolute; inset: -4px; } .order-form .swatch-btn::before { inset: -8px; } }

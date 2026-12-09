@@ -43,9 +43,10 @@
    its row and sizes them with a rule of its own.
    ───────────────────────────────────────────────────────────────────────────── */
 
-:root { --bar-h: 56px; --bar-max: 72px; --bar-mark: 40px; --bar-w: 888px;
-        --bar-top: var(--space-24); }
-@media (min-width: 768px) { :root { --bar-h: 72px; } }
+:root { --bar-h: var(--number-56); --bar-max: var(--number-56); --bar-mark: var(--number-32);
+        --bar-w: calc(var(--number-288) * 2); --bar-top: var(--space-24); }
+/* ONE SIZE (2026-12-07, from the A1 landing — Michael: «the latest header is the landing's»): 56 at every width, a 32 mark, a
+   576 pill. The two sizes above (56 · 72, a 40 mark, 888) were the matrix's; a page that wants them sets the three numbers. */
 
 .header {
   position: fixed; top: var(--bar-top); left: 50%;
@@ -59,14 +60,16 @@
   padding: 0 calc((var(--bar-h) - var(--bar-mark)) / 2);
   border-radius: var(--radius-pill);
   overflow: hidden;
-  background: var(--frost-900);
-  backdrop-filter: blur(24px) saturate(120%);
-  -webkit-backdrop-filter: blur(24px) saturate(120%);
-  box-shadow: var(--frost-edge);
+  --tile: var(--on-frost); --tile-hover: var(--on-frost-hover);   /* a plate inside the bar (the region's) — the landing's */
+  background: var(--page);   /* solid, no frost — the page's own colour, pure white on the light page (2026-12-06, the A1 landing) */
+  box-shadow: var(--float-shadow);   /* the bars' one floating shadow */
   transition: transform var(--duration-slow) var(--ease-emphasized),
               top var(--duration-base) var(--ease-standard),
               border-radius var(--duration-base) var(--ease-emphasized);
 }
+[data-theme="light"] .header:not(.is-dark) { background: var(--fixed-white); }
+:root:not([data-theme="light"]) .header:not(.is-dark) { background: var(--bar-glass); -webkit-backdrop-filter: var(--frost-blur); backdrop-filter: var(--frost-blur);
+  box-shadow: var(--bar-glass-edge), var(--float-shadow); }   /* the dark page: glass, a step lighter than the page (tokens.css «THE BARS ON THE DARK») */
 /* ── FIXED, 24 FROM THE TOP, 12 ONCE THE PAGE MOVES (2026-10-25) ──
    The bar stays: 24 from the top of the window at the top of the page, 12 as soon as the page
    is scrolled — header.js sets `.is-scrolled`. On the element, not a variable on the body, so
@@ -87,9 +90,6 @@
 
    From 768, the same breakpoint that starts centring the row: below it the bar is narrower
    than 888 anyway and the row is meant to be swiped. */
-@media (min-width: 768px) {
-  .header-nav a { padding: 0 var(--space-4); }
-}
 
 /* ── Away on the way down, back on the way up ──
    One height, and the bar leaves rather than shrinking: a shorter bar is still a bar in
@@ -114,7 +114,7 @@ body.bar-away .header { transform: translate(-50%, calc(-100% - var(--bar-top)))
    that runs out of links from turning into a back-gesture, which is the one way a
    horizontal row inside a fixed bar can lose a reader. */
 .header-nav { position: relative; display: flex; align-items: stretch;
-              gap: var(--space-4); flex: 1 1 auto; margin-left: var(--space-8);
+              gap: var(--space-24); flex: 1 1 auto; min-width: 0; margin-left: var(--space-8); padding-inline: var(--space-8);   /* 24 between the words, no plates (the landing's) */
               overflow-x: auto; overflow-y: hidden;
               overscroll-behavior-inline: contain;
               -webkit-overflow-scrolling: touch;
@@ -139,7 +139,7 @@ body.bar-away .header { transform: translate(-50%, calc(-100% - var(--bar-top)))
 @media (min-width: 768px) { .header-nav { justify-content: safe center; } }
 
 .header-nav a { position: relative; flex-shrink: 0; display: flex; align-items: center;
-                padding: 0 var(--space-12);
+                padding: 0;
                 font-size: var(--text-12); font-weight: var(--weight-semibold); color: var(--black-250);
                 text-decoration: none; white-space: nowrap;
                 transition: color var(--duration-fast); }
@@ -150,6 +150,11 @@ body.bar-away .header { transform: translate(-50%, calc(-100% - var(--bar-top)))
 .header .lang-mark.locale-lang { font-size: var(--text-12); font-weight: var(--weight-semibold); color: var(--black-250); transition: color var(--duration-fast); }
 .header .lang-mark.locale-lang .locale-code { font: inherit; color: inherit; }
 .header .lang-mark.locale-lang:hover { color: var(--white); background: none; }
+
+/* a product's drawn name in a link (section.js .sec-lockup — «A1»): the height of the words' capitals, on their line */
+.header-nav .sec-lockup { display: inline-block; height: .8em; width: auto; vertical-align: baseline; }
+.header .lang-mark.locale { margin-right: 0; }
+.header .locale-code { text-transform: uppercase; }
 
 /* ── One rule that travels, not one per link ──
    The position marker is a rule on the bar's bottom edge, not a plate behind the word: a
@@ -200,3 +205,118 @@ body.bar-away .header { transform: translate(-50%, calc(-100% - var(--bar-top)))
                     - env(safe-area-inset-left) - env(safe-area-inset-right));
   }
 }
+
+/* ── THE MARK THAT FOLDS (2026-12-06, from the A1 landing — Michael 2026-11-22) ── `.header-mark.is-swap` holding two drawings,
+   `.header-mark-word` (the name) and `.header-mark-sign`: the name on the first screen, 25 % smaller than in the lockup; once the bar
+   is `.is-compact` (header.js, data-compact) the box takes the sign's width, the name slides up and out, then the sign slides in from
+   the left — the one leaving first, the one coming after it (a transition is the target state's, so each rule says how its element
+   ARRIVES). Up to 1023 a mobile header (.has-menu) keeps the sign at the left and the name centred over the bar, nothing moves;
+   a bar with its links there shows the sign alone. */
+.header-mark.is-swap { --word-h: calc(var(--bar-mark) * 18.53 / 37.17 * .75); --mk-t: 308ms; --mk-o: 220ms;   /* the kit's slow / base + 10 % */
+  --mk-out: cubic-bezier(.4, 0, 1, 1); --mk-in: cubic-bezier(0, 0, .2, 1);   /* leaves speeding up, comes in slowing down */
+  --mk-gap: 80ms;   /* the small offset between the sign and the sections (2026-11-22) */
+  position: relative; width: calc(var(--word-h) * 184.99 / 18.53 + 4px);   /* + the word's 4 px in from the edge */
+  transition: width var(--mk-t) var(--ease-standard, ease) var(--mk-gap); }
+.header-mark.is-swap > svg { position: absolute; left: 0; top: 50%; }
+.header-mark.is-swap > .header-mark-word { left: 4px; width: auto; height: var(--word-h); transform: translateY(-50%);   /* 4 px in (2026-11-22, Michael) */
+  transition: opacity var(--mk-o) var(--mk-in) calc(var(--mk-t) + var(--mk-gap)), transform var(--mk-t) var(--mk-in) calc(var(--mk-t) + var(--mk-gap)); }
+.header-mark.is-swap > .header-mark-sign { width: var(--bar-mark); height: var(--bar-mark); opacity: 0; transform: translate(-120%, -50%);
+  transition: opacity var(--mk-o) var(--mk-out), transform var(--mk-t) var(--mk-out); }
+.header.is-compact .header-mark.is-swap { width: var(--bar-mark); transition: width var(--mk-t) var(--ease-standard, ease) calc(var(--mk-t) + var(--mk-gap)); }
+.header.is-compact .header-mark.is-swap > .header-mark-word { opacity: 0; transform: translateY(-260%);
+  transition: opacity var(--mk-o) var(--mk-out), transform var(--mk-t) var(--mk-out); }
+.header.is-compact .header-mark.is-swap > .header-mark-sign { opacity: 1; transform: translate(0, -50%);
+  transition: opacity var(--mk-o) var(--mk-in) var(--mk-t), transform var(--mk-t) var(--mk-in) var(--mk-t); }
+@media (max-width: 1023px) {
+  .header.has-menu .header-mark.is-swap { position: static; width: var(--bar-mark); }
+  .header.has-menu .header-mark.is-swap > .header-mark-word { left: 50%; height: calc(var(--word-h) * .92); opacity: 1; transform: translate(-50%, -50%); transition: none; }
+  .header.has-menu .header-mark.is-swap > .header-mark-sign { left: calc((var(--bar-h) - var(--bar-mark)) / 2); opacity: 1; transform: translate(0, -50%); transition: none; }
+  /* a bar that keeps its links there (no menu): the sign alone, the links beside it — the name would stand over them */
+  .header:not(.has-menu, .is-mobile) .header-mark.is-swap { width: var(--bar-mark); transition: none; }
+  .header:not(.has-menu, .is-mobile) .header-mark.is-swap > .header-mark-word { opacity: 0; transform: translateY(-260%); transition: none; }
+  .header:not(.has-menu, .is-mobile) .header-mark.is-swap > .header-mark-sign { opacity: 1; transform: translate(0, -50%); transition: none; }
+}
+/* …and so on a mobile header at any width (.is-mobile): the sign at the left, the name in the middle of the bar */
+.header.is-mobile .header-mark.is-swap { position: static; width: var(--bar-mark); }
+.header.is-mobile .header-mark.is-swap > .header-mark-word { left: 50%; height: calc(var(--word-h) * .92); opacity: 1; transform: translate(-50%, -50%); transition: none; }
+.header.is-mobile .header-mark.is-swap > .header-mark-sign { left: calc((var(--bar-h) - var(--bar-mark)) / 2); opacity: 1; transform: translate(0, -50%); transition: none; }
+@media (prefers-reduced-motion: reduce) {
+  .header-mark.is-swap, .header-mark.is-swap > svg { transition: none; }
+}
+/* ── TUCK (2026-12-06, from the A1 landing's bar.js — Michael 2026-11-23, one move 2026-11-27) ── `data-tuck` on the bar: on a phone,
+   past the first stretch (data-tuck-stay, px; else a screen) a few pixels' scroll down send it up in one slide, a scroll up brings it
+   back; never while a menu is open (html.header-menu-on). header.js measures how far it goes (--bar-away). */
+.header[data-tuck] { will-change: transform; }
+@media (max-width: 767px) {
+  .header.is-tucked { transform: translate(-50%, var(--bar-away, -120px)); }
+  html.header-menu-on .header.is-tucked { transform: translateX(-50%); }
+}
+/* ── DARK (2026-12-06, from the A1 landing — Michael 2026-11-25 21:52, «over the dark, the head too, frosted») ── `.is-dark` on the bar:
+   a smoked glass, the words white; the page says when (the A1 landing: its 3D chapter's black step). */
+.header.is-dark { background: rgba(30, 31, 30, .58); -webkit-backdrop-filter: blur(24px) saturate(1.5); backdrop-filter: blur(24px) saturate(1.5);
+  color: var(--fixed-paper); box-shadow: inset 0 0 0 1px var(--fixed-white-10); }
+.header.is-dark :is(.header-mark, .header-nav a, .lang-mark) { color: var(--fixed-paper-80); }
+.header.is-dark :is(.header-nav a:hover, .header-nav a[aria-current], .header-nav a.is-active, .header-mark) { color: var(--fixed-paper); }
+
+/* ── THREE KINDS OF BAR (2026-12-07, Michael: «the header more universal, with classes») ──
+   `.header`             the row of links SCROLLS sideways when it is longer than the pill (the edges fade) — the kit's pages, the
+                         preview, a page with many sections. The default; `.is-scroll` says the same in the markup.
+   `.header.is-fit`      from 768 the pill HUGS its row — the mark, the links, the aside, no scroll, no empty pill (the A1 landing,
+                         its service pages). The links sit in `.header-nav-wrap`; the pill's width glides when the row changes.
+   `.header.is-mobile`   the mobile header at every width (below).
+   `.header.has-menu`    the MOBILE HEADER: up to 1023 the links go, the burger (`.header-burger`, four dots) opens the kit's
+                         mobile menu (menu.css, menu.js — `aria-controls` names the menu); the pill is 320 at most. With either of
+                         the two above.
+     <header class="header is-fit has-menu" data-compact="#hero" data-tuck>
+       <a class="header-mark" …>…</a>
+       <div class="header-nav-wrap"><nav class="header-nav">… <span class="header-ink"></span></nav></div>
+       <div class="header-aside">… <button class="header-burger" type="button" aria-label="Menu" aria-expanded="false"
+         aria-controls="menu"><span class="header-burger-lines" aria-hidden="true"></span></button></div>
+     </header> */
+.header-nav-wrap { position: relative; display: flex; flex: 1 1 auto; min-width: 0; }
+.header-nav-wrap > .header-nav { flex: 1 1 auto; min-width: 0; }
+@media (min-width: 768px) {
+  .header.is-fit { interpolate-size: allow-keywords; width: fit-content;
+    transition: transform var(--duration-slow) var(--ease-emphasized), top var(--duration-base) var(--ease-standard),
+                border-radius var(--duration-base) var(--ease-emphasized), width var(--duration-slow) var(--ease-standard); }
+  .header-nav-wrap { justify-content: flex-end; margin-left: var(--space-8); }
+  .header-nav-wrap > .header-nav { flex: 0 1 auto; margin-left: 0; padding-left: 0; }
+  .header.is-fit .lang-mark.locale { margin-left: -20px; }   /* the region right after the last link (the landing's) */
+}
+/* the head on a phone slides away and back a little quicker (data-tuck, the landing's 2026-11-27) */
+@media (max-width: 767px) {
+  .header[data-tuck] { transition: transform .38s var(--ease-emphasized, cubic-bezier(.2, 0, 0, 1)), top var(--duration-base) var(--ease-standard),
+                                   border-radius var(--duration-base) var(--ease-emphasized); }
+}
+
+/* THE MOBILE HEADER — `.has-menu` up to 1023, `.is-mobile` at every width (a page that always wants the burger; the kit's
+   preview): the mark, the aside and the burger; the region and the links are in the menu. The same rules twice — once under
+   the width, once for the class. */
+.header-burger { display: none; }
+.header-burger { padding: 0; border: 0; background: none; color: var(--ink); cursor: pointer; -webkit-tap-highlight-color: transparent; }
+@media (max-width: 1023px) {
+  .header.has-menu { width: min(calc(100% - 64px), 320px); max-width: none; }
+  .header.has-menu .header-nav-wrap, .header.has-menu > .header-nav { display: none; }
+  .header.has-menu .header-aside { margin-left: auto; }
+  .header.has-menu .header-aside > .lang-mark { display: none; }
+  .header.has-menu .header-burger { display: grid; place-items: center; flex: none; width: 48px; height: var(--number-40); margin-right: -4px; }
+  /* under the open menu the bar steps out of sight (the menu has its own ✕) and stays put */
+  html.header-menu-on .header.has-menu { visibility: hidden; pointer-events: none; background: transparent; box-shadow: none; transition: none;
+    outline: 0; border-color: transparent; }
+}
+.header.is-mobile { width: min(calc(100% - 64px), 320px); max-width: none; }
+.header.is-mobile .header-nav-wrap, .header.is-mobile > .header-nav { display: none; }
+.header.is-mobile .header-aside { margin-left: auto; }
+.header.is-mobile .header-aside > .lang-mark { display: none; }
+.header.is-mobile .header-burger { display: grid; place-items: center; flex: none; width: 48px; height: var(--number-40); margin-right: -4px; }
+html.header-menu-on .header.is-mobile { visibility: hidden; pointer-events: none; background: transparent; box-shadow: none; transition: none;
+  outline: 0; border-color: transparent; }
+html.header-menu-on .header:is(.has-menu, .is-mobile) { z-index: 41; }
+/* the burger: four dots in a 16 square (2026-11-25, the landing's); header.js makes them real dots that change places under the cursor */
+.header-burger-lines { position: relative; display: block; width: 16px; height: 16px;
+  background: radial-gradient(circle, currentColor 2px, transparent 2.5px) 0 0 / 8px 8px; }
+.header-burger-lines.has-dots { background: none; }
+.header-burger-dot { position: absolute; left: 0; top: 0; width: 4px; height: 4px; border-radius: 50%; background: currentColor;
+  transition: transform .45s cubic-bezier(.34, 1.56, .64, 1); will-change: transform; }
+.header.is-dark .header-burger { color: var(--fixed-paper); }
+@media (prefers-reduced-motion: reduce) { .header-burger-dot { transition: none; } }

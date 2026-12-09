@@ -205,3 +205,53 @@ html.regions-lock { overflow: hidden; }
   .regions-compact .regions-sheet { width: min(calc(var(--number-288) + var(--space-72)), calc(100% - var(--space-48))); padding: var(--space-24); }
   .regions-compact .regions-head { margin-bottom: var(--space-16); }
 }
+
+/* ── THE REGION PICKER (2026-12-06, from the A1 landing) ── locale.js KitLocPicker: the two selects and «Apply» in the kit's field
+   pair; the rows it is built from stay in the page, hidden; on a phone the button is the check alone, a square. */
+.regions .regions-list[hidden] { display: none; }
+.regions-compact :is(.regions-head, .regions-list) { max-width: none; }   /* the title as wide as the sheet (the A1 landing's, as wide as its head) */
+.loc-picker { text-align: left; }
+@media (max-width: 767px) { .loc-picker-go { aspect-ratio: 1; width: auto; padding: 0; } .loc-picker-go-word { display: none; } .loc-picker-go > svg { margin: 0; } }
+
+/* ── UNDER THE HEAD (2026-12-08, from the A1 landing — Michael 2026-11-22 / 11-29) ── `.regions.regions-compact.is-head`: the sheet drops
+   over the page's head, its place and its width (--rg-top / --rg-left / --rg-w — locale.js measures the .header each time it opens and
+   on a resize), everything else under the scrim; the page's own plate, not the frost — white on paper — with a drop shadow; from 1280
+   it comes in as every popup, a fade and a 96 % zoom. The trigger in the head closes it again. Inside: the kit's picker (KitLocPicker —
+   «Region» and «Language», «Apply» once they differ), the rows kept hidden for search engines. */
+.regions.is-head .regions-sheet { top: var(--rg-top, 104px); left: var(--rg-left, 12px); right: auto; width: var(--rg-w, auto);
+  padding: var(--space-16); border-radius: var(--radius-24); opacity: 0; transform: translateY(calc(var(--space-8) * -1));
+  transition: transform var(--duration-slow) var(--ease-emphasized), opacity var(--duration-base) var(--ease-standard); }
+.regions.is-head:is(.is-open, :target) .regions-sheet { opacity: 1; transform: none; }
+@media (min-width: 1280px) and (hover: hover), (min-width: 1280px) and (pointer: fine) {
+  .regions.is-head .regions-sheet { transform: scale(.96); transform-origin: 50% 0;
+    transition: transform var(--duration-slow) var(--ease-emphasized), opacity var(--duration-slow) var(--ease-standard); }
+  .regions.is-head:is(.is-open, :target) .regions-sheet { transform: none; }
+}
+.regions.is-head .regions-scrim { background: var(--scrim-50); }
+.regions.is-head .regions-sheet { background: var(--black-900); -webkit-backdrop-filter: none; backdrop-filter: none;
+  box-shadow: var(--frost-edge), 0 16px 40px var(--fixed-black-32); --tile: var(--white-07); --tile-hover: var(--white-10); }
+[data-theme="light"] .regions.is-head .regions-sheet { background: var(--page); box-shadow: 0 0 0 1px var(--fixed-ink-06), 0 16px 40px var(--fixed-ink-16);
+  --tile: var(--tile-light, var(--fixed-ink-06)); --tile-hover: var(--fixed-ink-08); }
+@media (max-width: 1279px), (hover: none) and (pointer: coarse) { .regions.is-head .regions-x { background: var(--tile-hover); } }
+
+/* ── THE REGION NOTE (2026-12-08, from the A1 landing's «GEO NOTE» — Michael 2026-11-06 / 11-22) ── `KitLocNote()` (locale.js): one line
+   about the site being read and «Change» — for a visitor from another country; it comes in WHERE THE HEAD IS (the .header's own place and
+   size, measured), a pill on the page's plate, the page behind dimmed, so it is the one thing to read. «Change» opens the region sheet;
+   a click on the dimmed page, the × or Esc closes it (this site stays). From 1280 it comes in as every popup: a fade and a 96 % zoom. */
+.loc-note { position: fixed; z-index: 92; display: flex; align-items: center; gap: var(--space-8); box-sizing: border-box;
+  padding: 0 calc((var(--bar-h) - var(--number-40)) / 2) 0 var(--space-24); border-radius: var(--radius-pill);
+  background: var(--black-900); color: var(--ink); box-shadow: var(--frost-edge), 0 12px 32px var(--fixed-black-32);
+  transition: transform var(--duration-slow) var(--ease-emphasized), opacity var(--duration-base); }
+[data-theme="light"] .loc-note { background: var(--fixed-white); box-shadow: 0 0 0 1px var(--fixed-ink-06), 0 12px 32px var(--fixed-ink-14); }
+.loc-note .btn { flex: none; width: auto; min-height: 0; height: var(--number-40); padding: 0 var(--space-16); }
+.loc-note-scrim { position: fixed; inset: 0; z-index: 91; background: var(--scrim-50); transition: opacity var(--duration-base); }
+.loc-note.is-away { transform: scale(.96); opacity: 0; pointer-events: none; }
+.loc-note-scrim.is-away { opacity: 0; pointer-events: none; }
+@media (min-width: 1280px) and (hover: hover), (min-width: 1280px) and (pointer: fine) {
+  .loc-note { transition: transform var(--duration-slow) var(--ease-emphasized), opacity var(--duration-slow) var(--ease-standard); }
+  .loc-note-scrim { transition: opacity var(--duration-slow) var(--ease-standard); }
+}
+.loc-note-q { margin: 0 var(--space-4) 0 0; flex: 1 1 auto; min-width: 0; font-size: var(--text-16); font-weight: var(--weight-semibold);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.loc-note .icon-btn { flex: none; width: var(--number-40); height: var(--number-40); color: var(--ink-muted); }
+@media (prefers-reduced-motion: reduce) { .loc-note, .loc-note-scrim { transition: none; } }

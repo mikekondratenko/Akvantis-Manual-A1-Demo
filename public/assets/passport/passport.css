@@ -1046,6 +1046,9 @@ body.is-frosted .plate .card {
 /* A subheading directly under its heading is one object in two lines, not two objects:
    it drops back to the plain gap so the pair reads as a unit. */
 .blk-head + .blk-subhead { margin-top: 0; }
+/* A link in a text block (2026-12-04: the full warranty terms on the landing) — the text's own ink, underlined; the
+   browser's purple is not a colour this page has. */
+.panel-body p a { color: var(--ink); text-decoration: underline; text-underline-offset: 2px; }
 
 /* A row. The chevron says where it goes; nothing else is needed.
 
@@ -1346,5 +1349,29 @@ html.anim .wrap > .geo-note { opacity: 1; transform: none; transition-delay: 0s;
 .pp-svc-act { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-8); }   /* one button: «Call» removed 2026-11-06 */
 .pp-svc-act > .btn { width: 100%; }
 .pp-svc-note { margin: 0; font-size: var(--text-12); color: var(--ink-muted); }
+/* the service's words from the landing over its form, and the line under a place not in AKVANTIS Service's list (2026-12-04) */
+.pp-svc-about { margin: 0; padding-top: var(--space-12); font-size: var(--text-14); color: var(--ink-muted); line-height: var(--leading-snug); }
+.pp-svc-hint { margin: calc(var(--space-4) * -1) 0 0; font-size: var(--text-12); color: var(--ink-muted); }
+.pp-svc-hint[hidden] { display: none; }
 .pp-svc-note.is-ok { color: var(--success, var(--ink)); }
 .pp-svc-note.is-err { color: var(--danger, var(--ink)); }
+
+/* ── REGIONS AND THEIR LANGUAGES (2026-12-04, Michael: «как на лендинге») ── more than one open region: a row per region and,
+   in the chosen row only, its languages as the kit's pills (locale.css hides them on the compact sheet; the landing brings
+   them back the same way, landing.css «REGION AND ITS LANGUAGES IN THE ROW»). One region: the rows are its languages. */
+.regions-compact.has-langs .region-langs { display: flex; }
+.regions-compact.has-langs .region-on { display: none; }
+.regions-compact.has-langs .region:not([aria-current="true"]) .region-langs { display: none; }
+@media (max-width: 559px) {
+  .regions-compact.has-langs .region { flex-wrap: wrap; row-gap: var(--space-8); padding-top: var(--space-12); padding-bottom: var(--space-12); }
+  .regions-compact.has-langs .region-txt { flex-basis: 100%; }
+}
+
+/* ── WHERE AND IN WHICH LANGUAGE (2026-12-04, as the landing's since 2026-11-29) ── the kit's field pair in the sheet: «Регіон» and
+   «Мова» and «Застосувати» — or «Мова» alone when the page has one open region. The rows stay in the page, hidden. */
+.pp-loc { text-align: left; }
+/* one frame: the pair's own edge lights on focus, the select inside draws none (it drew a second white ring — 2026-12-04) */
+.pp-loc .select, .pp-loc .select:hover, .pp-loc .select:focus, .pp-loc .select:focus-visible { border-color: transparent; box-shadow: none; outline: none; }
+.pp-loc.is-one > .field:first-child { flex: 1 1 0; }
+#regions .regions-list[hidden] { display: none !important; }
+@media (max-width: 767px) { .pp-loc-go { aspect-ratio: 1; width: auto; padding: 0; } .pp-loc-go-word { display: none; } .pp-loc-go > svg { margin: 0; } }

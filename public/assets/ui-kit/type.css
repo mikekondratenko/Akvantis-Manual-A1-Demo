@@ -52,7 +52,7 @@
   --type-title:   var(--text-14);
   --type-body:    var(--text-14);
   --type-small:   var(--text-13);
-  --type-caption: var(--text-11);
+  --type-caption: var(--text-12);   /* nothing under 12 on a phone (2026-12-06, the A1 landing; was 11) */
 }
 @media (min-width: 768px)  { :root { --type-display: var(--text-64); --type-h1: var(--text-48); --type-h2: var(--text-32);
   --type-h3: var(--text-24); --type-title: var(--text-16); --type-body: var(--text-16); --type-small: var(--text-14); --type-caption: var(--text-12); } }
@@ -68,6 +68,13 @@
 .t-lead    { font-size: var(--type-body); line-height: var(--leading-relaxed); color: var(--ink-muted); }
 .t-body    { font-size: var(--type-body); line-height: var(--leading-relaxed); }
 .t-small   { font-size: var(--type-small); line-height: var(--leading-relaxed); }
+/* A SECOND CURRENCY (2026-12-07, from the A1 landing: «гривна под евро»): .price-alt — the same price in the buyer's own money,
+   8 after the price, muted, regular, the smallest body size (with .t-small too); under the price where a place says so */
+.price-alt, .price-alt.t-small { color: var(--ink-muted); font-weight: var(--weight-regular); margin-left: var(--space-8);
+  font-size: var(--type-caption); line-height: var(--leading-normal, 1.4); }
+/* ONE PRICE OR TWO (2026-12-07, Michael: «чтобы выводилось 2 цены как формат в корзине — как 2 цены, так и 1 цена»): a market with one
+   currency sets data-prices="one" on the page (or any block) and every second price under it is gone; two is the default */
+[data-prices="one"] .price-alt[class] { display: none; }   /* [class]: a step over the places that set it block (choice.css, islands.css) */
 .t-caption { font-size: var(--type-caption); line-height: var(--leading-normal);  color: var(--ink-faint); }
 /* A quiet line that says what something is — the caption over a specimen, a name under a tile,
    a column's head (2026-10-21). 14 / 1.5 in --ink-faint, sentence case: caps at 10 read as a
