@@ -156,12 +156,46 @@
     var counted = function (root, html) { return $$(root, '.choice.is-count').map(function (c) {
       var i = c.querySelector('input[type=number]'), n = +i.value; return n > 0 ? n + ' × ' + (html ? labelHtml(i) : label(i)) : ''; }).filter(Boolean); };
     var stepVal = function (s, html) {
-      var bits = $$(s, 'input:checked:not(:disabled):not([data-alt])').filter(function (i) { return live(i) && !i.closest('.order-seg'); }).map(html ? labelHtml : label).concat(counted(s, html));
+      var bits = $$(s, 'input:checked:not(:disabled):not([data-alt])').filter(function (i) { return live(i) && !i.closest('.order-seg')
+          && !(i.getAttribute('role') === 'switch' && s.querySelector('[data-when^="' + i.name + '="]')); })   /* a switch that only opens a group (2026-12-09) */
+        .map(html ? labelHtml : label).concat(counted(s, html));
       $$(s, '[data-say]').forEach(function (e) { if (!e.closest('[hidden]')) bits.push(esc(e.dataset.say)); });   /* a note that is the step's value */
       $$(s, '[data-show]').forEach(function (f) { if (f.closest('[hidden]')) return;
         var v = (f.tagName === 'SELECT' ? (f.selectedOptions[0] || {}).text || '' : f.value).replace(/\s+—.*$/, '').trim();   /* a select shows its option's words, without the note after a dash */
         if (v) bits.push(html ? esc(v) : v); });
       return bits.join(' · ');
+    };
+
+    /* THE BASKET IN ITS STEP (2026-12-09, Michael: «в форме не видно, что ты заказал»): the step that holds the product, closed,
+       lists under its title what was taken in it — a picture, the name, «× n», the price — and their sum, instead of the one cut-off
+       line of its value (a switch's words — «Order cartridges separately» — are not a value). Open, the cards themselves say it.
+       data-name-counts="…" on that step: its name while only counted cards are taken, its data-need choice not (cartridges only —
+       «Your order», not «Choose a bundle»). */
+    var basket = function (s) {
+      if (!s) return;
+      var title = s.querySelector('.panel-title'), nm = s.querySelector('.order-step-name'), val = s.querySelector('.order-step-val');
+      var rows = [], sum = 0, open = false;
+      $$(s, 'input:checked:not(:disabled):not([data-alt]):not([role="switch"])').filter(live).forEach(function (i) {
+        var c = i.closest('.choice'); if (!c || !c.hasAttribute('data-price')) return;
+        var p = c.dataset.price; if (p === '') open = true; else sum += +p;
+        rows.push({ pics: $$(c, '.choice-pic').slice(0, 2), name: label(i), n: 1, p: p === '' ? null : +p }); });
+      $$(s, '.choice.is-count.is-on').forEach(function (c) { if (c.closest('[hidden]')) return;
+        var i = c.querySelector('input[type=number]'), n = +i.value || 0; if (!n) return;
+        var p = c.dataset.price; if (p === undefined || p === '') open = true; else sum += +p * n;
+        rows.push({ pics: $$(c, '.choice-pic').slice(0, 1), name: label(i), n: n, p: p === undefined || p === '' ? null : +p * n }); });
+      if (nm && s.dataset.nameCounts) { if (nm.dataset.base == null) nm.dataset.base = nm.textContent;
+        var need = s.dataset.need, needOn = need && form.querySelector('input[name="' + need + '"]:checked:not(:disabled)');
+        nm.textContent = !needOn && rows.length ? T(s.dataset.nameCounts) : nm.dataset.base; }
+      var box = s.querySelector(':scope > .order-step-items');
+      if (!rows.length || s.classList.contains('is-locked')) { if (box) box.hidden = true; if (val) val.hidden = false; return; }
+      if (!box) { box = document.createElement('div'); box.className = 'order-step-items'; title.after(box);
+        box.addEventListener('click', function () { title.click(); }); }
+      box.hidden = false; if (val) val.hidden = true;
+      box.innerHTML = '<ul>' + rows.map(function (r) {
+        return '<li><span class="order-step-items-pic">' + r.pics.map(function (p) { var c = p.cloneNode(true); c.removeAttribute('id'); if (c.tagName === 'IMG') c.alt = ''; return c.outerHTML; }).join('') + '</span>'
+          + '<span class="order-step-items-name">' + esc(r.name) + (r.n > 1 ? ' <b>× ' + r.n + '</b>' : '') + '</span>'
+          + '<span class="order-step-items-p">' + eur(r.p) + '</span></li>'; }).join('') + '</ul>'
+        + (rows.length > 1 ? '<p class="order-step-items-total"><span>' + esc(T('Total')) + '</span><b>' + (open ? eur(null) : eur(sum)) + '</b></p>' : '');
     };
 
     var ready = false;   /* the first pass draws the form as it is — nothing slides in on load */
@@ -282,6 +316,7 @@
         /* form[data-uah-rate]: in Ukraine the invoice is in hryvnia — the sum the bank will show, said here first */
         + (form.dataset.uahRate && cur !== 'UAH' && valOf('country') === 'UA' && !open && chosen ? '<dt>' + T('Charged in hryvnia') + '</dt><dd>≈ ' + new Intl.NumberFormat('uk-UA', { style: 'currency', currency: 'UAH', maximumFractionDigits: 0 }).format(sum * form.dataset.uahRate) + '</dd>' : '');
       if (dl && dt) { dl.innerHTML = rowsHtml; dt.innerHTML = totalHtml; } else if (dl) dl.innerHTML = rowsHtml + totalHtml;
+      basket(first);
       gate();
       if (!dock || !chosen) return;
       /* THE BAR (2026-10-29): the pictures of everything taken — the bundle's, then each counted card's,
@@ -419,7 +454,7 @@
       var f = fields().map(function (el) { if (!el.name || el.type === 'file' || el.type === 'password' || String(el.value).length > 20000) return null;
         return [el.name, el.type === 'checkbox' || el.type === 'radio' ? (el.checked ? 1 : 0) : el.value]; });
       var draft = JSON.stringify({ at: Date.now(), r: reached, o: open ? steps().indexOf(open) : -1, f: f });
-      sessionStorage.setItem(DK, draft); localStorage.setItem(DK, draft);   /* this tab, and a return in another tab within KEEP_H (2026-11-27) */
+      sessionStorage.setItem(DK, draft);   /* this tab only (2026-12-09, Michael: a basket that came back in a new tab two days on read as «Buy added everything») */
     } catch (e) {} };
     var kt = 0, keepSoon = function () { clearTimeout(kt); kt = setTimeout(keep, 250); };
     form.addEventListener('change', keepSoon); form.addEventListener('input', keepSoon);
@@ -432,9 +467,9 @@
          thanks page's link, a reload, the address typed again, another tab within KEEP_H hours. A paid order forgets it
          (thanks.html clears every «kit-order:» key), the bar's × too. The form inside a closed fold (the landing's «Замовлення»)
          opens its fold first, so the open step can come to the screen. */
-      var KEEP_H = 48, d = null;
+      var d = null;
+      try { localStorage.removeItem(DK); } catch (e) {}   /* the 48-hour copy of before 2026-12-09, gone */
       try { d = JSON.parse(sessionStorage.getItem(DK) || 'null'); } catch (e) {}
-      if (!d) { try { d = JSON.parse(localStorage.getItem(DK) || 'null'); } catch (e) {} if (d && !(d.at && Date.now() - d.at < KEEP_H * 3600e3)) d = null; }
       if (!d || !d.f) return;
       var any = d.f.some(function (v) { return v && v[1] && v[1] !== '0' && v[1] !== 0; }) || (d.r || 0) > 0;
       if (!any) return;
