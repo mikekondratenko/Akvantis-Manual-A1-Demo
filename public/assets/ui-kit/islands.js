@@ -154,7 +154,10 @@
     document.addEventListener('click', function (e) { if (open && !isl.contains(e.target) && !face.contains(e.target)) set(false); });
     /* THE ORDER DOCK IN THE ROW (2026-11-25): in the buy island's place, its right end 8 before the phone, at least the buy island's
        width; it and the phone always in the middle of the window — the dock grows, both move apart evenly (--island-dx) */
-    place = function () { var f = foot.getBoundingClientRect(), r = document.documentElement.style, W = innerWidth;
+    /* the row's offsets go on the elements that read them, and only when they change (2026-12-09): set on the page's root they
+       made the whole page's styles count again, ~100 ms a time on a slow phone */
+    var vals = {}, put = function (el, k, v) { if (!el || vals[k] === v) return; vals[k] = v; el.style.setProperty(k, v); };
+    place = function () { var f = foot.getBoundingClientRect(), W = innerWidth;
       /* a page's own slot after the phone (.island-drop) takes its 8 + width at the row's end */
       var bd = foot.querySelector('.island-drop'), extra = bd && bd.offsetWidth ? bd.offsetWidth + 8 : 0;
       /* the phone's own place, read from the phone less the shift it has now and the move it is drawn with */
@@ -164,18 +167,19 @@
       /* the call's 56 + 8, or nothing when the page shows no phone (KitIslands.phone(false)) */
       var cw = isl.hidden ? 0 : 64;
       var islL = isl.offsetWidth ? isl.getBoundingClientRect().left - curDx : f.right - 56 - extra;
-      r.setProperty('--island-dock-min', Math.round(f.width - cw - extra) + 'px');
-      r.setProperty('--island-dock-max', Math.round(Math.min(W - 24 - cw - extra, 960)) + 'px');   /* a computer: no wider than 960 */
+      put(dock, '--island-dock-min', Math.round(f.width - cw - extra) + 'px');
+      put(dock, '--island-dock-max', Math.round(Math.min(W - 24 - cw - extra, 960)) + 'px');   /* a computer: no wider than 960 */
       var dw = dock && dock.classList.contains('is-on') ? dock.offsetWidth : f.width - cw;
       var x = Math.round((W - dw - cw - extra) / 2 + dw + 8);   /* the phone's left with the row centred */
-      r.setProperty('--island-dock-r', (W - x + 8) + 'px');
-      r.setProperty('--island-dx', (x - islL) + 'px');
+      put(dock, '--island-dock-r', (W - x + 8) + 'px');
+      put(foot, '--island-dx', (x - islL) + 'px');
       /* a phone: the order dock on the buy island's own place */
-      if (W < 768 && !B().contains('islands-call-open')) { var bb = bar.getBoundingClientRect(); r.setProperty('--island-slot-l', Math.round(bb.left) + 'px'); r.setProperty('--island-slot-w', bar.offsetWidth + 'px'); } };
+      if (W < 768 && !B().contains('islands-call-open')) { var bb = bar.getBoundingClientRect(); put(dock, '--island-slot-l', Math.round(bb.left) + 'px'); put(dock, '--island-slot-w', bar.offsetWidth + 'px'); } };
+    var pr = 0, soon = function () { if (!pr) pr = requestAnimationFrame(function () { pr = 0; place(); }); };
     set(false);
-    addEventListener('resize', place); place();
-    if (dock && window.ResizeObserver) { var ro = new ResizeObserver(function () { requestAnimationFrame(place); }); ro.observe(dock); ro.observe(foot); }
-    new MutationObserver(function () { requestAnimationFrame(place); }).observe(document.body, { attributes: true, attributeFilter: ['class'] });
+    addEventListener('resize', soon); place();
+    if (dock && window.ResizeObserver) { var ro = new ResizeObserver(soon); ro.observe(dock); ro.observe(foot); }
+    new MutationObserver(soon).observe(document.body, { attributes: true, attributeFilter: ['class'] });
     new MutationObserver(sync).observe(bar, { attributes: true, attributeFilter: ['class'] }); sync();
     /* THE BAR FROM THE FIRST SCREEN (2026-12-08): out at once, its islands in their places with no motion of their own, then the
        whole row rises as one once the page has drawn its first frame */
