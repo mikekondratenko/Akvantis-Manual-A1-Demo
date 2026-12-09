@@ -4,8 +4,9 @@
 
    Always the whole window. Two kinds:
 
-   .sec-hero.is-2d     pictures — one, or several that change with the steps (dots, a swipe; .is-autoplay — round by itself every
-                       5 s, data-autoplay="ms" another pace; paused by a hand, a hidden tab, reduced motion)
+   .sec-hero.is-2d     pictures — one, or several that change with the steps (dots, a swipe; round by itself every 5 s by default —
+                       data-autoplay="0" keeps it still, data-autoplay="ms" another pace; stopped by a hand, a hidden tab, reduced
+                       motion; the dot on screen fills as a progress bar while it plays; a 3D on its plate — phone, tablet — the same)
                        and the kit's words on them: a title, a body, buttons. Where the words stand:
                          (default)            in the middle
                          .is-bottom           at the foot, centred
@@ -126,6 +127,15 @@
 .hero-dot { width: 8px; height: 8px; padding: 0; border: 0; border-radius: 999px; color: inherit; background: currentColor; opacity: .3; cursor: pointer;
   transition: width var(--duration-slow) var(--ease-standard), opacity var(--duration-slow) var(--ease-standard); }
 .hero-dot.is-on { width: 24px; opacity: 1; }
+/* THE DOT AS A PROGRESS BAR (2026-12-09, Michael: «активный слайд заполняется как статус-бар») — while the steps go round by
+   themselves (.is-playing, hero.js) the dot on screen — the same 24 pill as ever (2026-12-09 20:03, Michael: one size everywhere)
+   — is the dots' own faint track and fills from the left with a rounded front in --hero-every, the pace of the round; the next
+   step's dot starts empty. No play / pause button. Stopped (a hand, a hidden tab), the dot is simply on, full. */
+.sec-hero.is-playing .hero-dot { position: relative; overflow: hidden; }
+.sec-hero.is-playing .hero-dot.is-on { background: color-mix(in srgb, currentColor 30%, transparent); }
+.sec-hero.is-playing .hero-dot.is-on::after { content: ''; position: absolute; inset: 0; border-radius: inherit; background: currentColor;
+  animation: kit-hero-dot-fill var(--hero-every, 5s) linear both; }
+@keyframes kit-hero-dot-fill { from { clip-path: inset(0 100% 0 0 round 999px); } to { clip-path: inset(0 0 0 0 round 999px); } }
 .hero-dot:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
 
 @media (prefers-reduced-motion: reduce) { .hero-step, .hero-media > *, .hero-dot { transition: none; } }

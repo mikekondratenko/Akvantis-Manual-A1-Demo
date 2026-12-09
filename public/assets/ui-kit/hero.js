@@ -4,7 +4,9 @@
    .sec-hero          the steps (.hero-step) one at a time: the dots (made here), a swipe across the frame, the arrow keys,
                       data-autoplay="ms" (paused by a hand, a hidden tab, reduced motion); in a 2D hero the pictures follow
                       the steps (the step's number, round the pictures). A step's data-tone sets .is-dark / .is-light.
-                      .is-autoplay: round by itself every 5 s (data-autoplay="ms" for another pace) — a 2D hero's default.
+                      round by itself every 5 s by default, a 2D hero and a 3D plate alike (data-autoplay="0" — still; .is-autoplay
+                      is kept as a name only);
+                      data-autoplay="ms" another pace; the dot on screen fills as a progress bar while it plays (2026-12-09).
    .sec-hero.is-3d    on a computer (from 1280 with a mouse; data-mode="swipe" keeps the plate) the steps leave the frame for
                       .hero-scroll under it: one and a half windows each, the stage held still, the step at the window's
                       middle .is-in, its card held in the middle (--ch, its height), its title cut into its lines.
@@ -129,10 +131,20 @@
     }
 
     /* autoplay */
-    /* the round by itself (2026-12-08 21:42): .is-autoplay every 5 s, data-autoplay="ms" its own pace; a hand on it stops it */
-    var every = parseInt(sec.getAttribute('data-autoplay'), 10) || (sec.classList.contains('is-autoplay') ? 5000 : 0);
-    function stop() { clearInterval(timer); timer = 0; }
-    function play() { stop(); if (alive() && every && !RM && !scroll && steps.length > 1 && !document.hidden) timer = setInterval(function () { if (!alive()) { stop(); return; } go(cur + 1, 1); }, every); }
+    /* the round by itself (2026-12-08 21:42): .is-autoplay every 5 s, data-autoplay="ms" its own pace; a hand on it stops it.
+       Every hero goes round by default (2026-12-09) — a 2D hero and a 3D on its plate (phone, tablet); data-autoplay="0" keeps it still.
+       A computer's 3D (the steps on the scroll) never does.
+       While it plays the section is .is-playing and --hero-every is the pace: the dot of the step on screen fills as a progress
+       bar (hero.css «THE DOT AS A PROGRESS BAR»); a hand, a hidden tab or reduced motion stop it and the dot is simply on. */
+    var auto = sec.getAttribute('data-autoplay');
+    var every = auto != null ? (parseInt(auto, 10) || 0) : 5000;
+    if (every) sec.style.setProperty('--hero-every', every + 'ms');
+    function stop() { clearInterval(timer); timer = 0; if (alive()) sec.classList.remove('is-playing'); }   /* a hero drawn again keeps its own fill */
+    function play() {
+      stop(); if (!(alive() && every && !RM && !scroll && steps.length > 1 && !document.hidden)) return;
+      void sec.offsetWidth; sec.classList.add('is-playing');   /* the fill starts over with the timer */
+      timer = setInterval(function () { if (!alive()) { stop(); return; } go(cur + 1, 1); }, every);
+    }
     document.addEventListener('visibilitychange', function () { if (!alive()) return; if (document.hidden) stop(); else play(); });
 
     /* the swipe: across the frame; up and down stays the page's */
@@ -235,7 +247,7 @@
   }
   window.KitHero = { init: init, go: function (sec, i) { if (sec && sec.__go) sec.__go(i); },
     fit: function (sec) { [].forEach.call(sec ? [sec] : document.querySelectorAll('.sec-hero'), function (s) { if (s.__fit) s.__fit(); }); },
-    reset: function (sec) { if (!sec) return; sec.__hero = false; sec.__gen = (sec.__gen || 0) + 1; sec.classList.remove('is-dark', 'is-light', 'is-intro'); var s = sec.querySelector('.hero-scroll'); if (s) s.remove();
+    reset: function (sec) { if (!sec) return; sec.__hero = false; sec.__gen = (sec.__gen || 0) + 1; sec.classList.remove('is-dark', 'is-light', 'is-intro', 'is-playing'); var s = sec.querySelector('.hero-scroll'); if (s) s.remove();
       [].forEach.call(sec.querySelectorAll('.hero-dots'), function (d) { d.remove(); }); sec.classList.remove('is-scroll'); } };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { init(); }); else init();
 })();

@@ -79,10 +79,17 @@
    the plate. RULE: the plate and the label are at ONE opacity, .25 (75 % off) — the plate is the
    button's colour at 25 %, the label white at 25 %. On paper and for a text button (no plate) the whole
    button is at .25, which is the same rule. */
-:root:not([data-theme="light"]) .btn:disabled:not(.btn-text),
-:root:not([data-theme="light"]) .btn:disabled:not(.btn-text):hover {
+:root:not([data-theme="light"]) .btn:disabled:not(.btn-text, .is-mono),
+:root:not([data-theme="light"]) .btn:disabled:not(.btn-text, .is-mono):hover {
   opacity: 1; background: color-mix(in srgb, var(--btn) 25%, transparent); color: color-mix(in srgb, var(--white) 25%, transparent); box-shadow: none;
 }
+
+/* MONO WHEN OFF (2026-12-09, Michael: «в тёмной версии кнопку задизейбленной без цвета — белую») — `.is-mono` on a button:
+   switched off it drops its level's hue and is the solid ink at .25 — white on the dark ground, black on paper (--btn-solid),
+   as every disabled button on paper. For a thing that is out rather than a step not yet open (a product card that is
+   unavailable, section.css «UNAVAILABLE»). At rest it is its own level, unchanged.
+     <button class="btn btn-secondary is-mono" type="button" disabled>Buy</button> */
+.btn.is-mono:disabled { --btn: var(--btn-solid); --btn-hover: var(--btn-solid); --btn-ink: var(--btn-solid-ink); --btn-edge: none; }
 
 /* ── SENDING (2026-10-11) ──
    `.is-loading` (and aria-busy="true" for a screen reader): a ring turns before the label, the

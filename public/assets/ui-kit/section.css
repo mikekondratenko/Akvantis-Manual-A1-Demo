@@ -2489,9 +2489,9 @@ body.has-dock .sec-footer, body.has-dock .foot { padding-bottom: calc(var(--numb
 .sec-products .product-card.is-gold .t-small { color: var(--fixed-ink-60); }
 .sec-products .product-card.is-gold .swatch-btn::after { box-shadow: inset 0 0 0 1px var(--fixed-ink-16); }
 @media (hover: hover) {
-  .sec-products .product-card:hover { background: var(--tile-hover); }
-  .sec-products .product-card.is-black:hover { background: var(--card-black-hover); }
-  .sec-products .product-card.is-gold:hover { background: var(--card-gold-hover); }
+  .sec-products .product-card:not(.is-unavailable):hover { background: var(--tile-hover); }
+  .sec-products .product-card.is-black:not(.is-unavailable):hover { background: var(--card-black-hover); }
+  .sec-products .product-card.is-gold:not(.is-unavailable):hover { background: var(--card-gold-hover); }
 }
 
 /* ═══ BANNER WORDS — one rhythm (2026-12-08 12:26, Michael: «везде текстовые блоки в баннерах выглядят консистентно») ═══
@@ -2667,10 +2667,36 @@ body.has-dock .sec-footer, body.has-dock .foot { padding-bottom: calc(var(--numb
   .sec-products.is-m-row .product-card > .sec-actions { grid-column: 3; align-self: end; justify-content: flex-end; margin: 0; padding: 0; }
   .sec-products.is-m-row .product-card > .sec-actions .btn { min-width: 0; }
   /* «Buy»: the cart icon alone (its words stay for a reader: aria-label is not needed, the text is only out of sight) */
-  .sec-products.is-m-row .product-card > .sec-actions > .btn:not(.product-count) { position: relative; width: 56px; padding: 0; font-size: 0; }
+  .sec-products.is-m-row .product-card > .sec-actions > .btn:not(.product-count) { position: relative; width: 56px; padding: 0; font-size: 0; gap: 0; }   /* gap 0: the hidden words are still a flex item, the button's gap stood the cart 5 left of centre */
   .sec-products.is-m-row .product-card > .sec-actions > .btn:not(.product-count)::before { content: ''; width: 22px; height: 22px; background: currentColor;
     -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='8' cy='21' r='1'/%3E%3Ccircle cx='19' cy='21' r='1'/%3E%3Cpath d='M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12'/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='8' cy='21' r='1'/%3E%3Ccircle cx='19' cy='21' r='1'/%3E%3Cpath d='M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12'/%3E%3C/svg%3E") center / contain no-repeat; }
   .sec-products.is-m-row .product-count { width: 120px; }   /* − n + beside the price: a little narrower than the card's 144 */
+}
+
+/* ── UNAVAILABLE (2026-12-09, Michael: «иногда продукты недоступны — кнопка «Купити» задизейблена и лейбл «Очікується»») ──
+   `.is-unavailable` on a `.product-card`: the product is out for now. The card keeps its place and its words; the picture goes
+   half quiet, the price (with its second currency) is faded as a disabled control, the plate does not light under the pointer,
+   «Buy» is the kit's disabled button and never turns into − n + (buy.js leaves the card alone).
+   A label first in the card — `.product-badge`, a pill with a blue dot (the kit's «info» tone, calmer than amber) — sits over the
+   picture's top left corner; in a phone's row (`.is-m-row`) it stands over the name instead.
+     <li class="plate product-card is-unavailable">
+       <span class="product-badge">Очікується</span>
+       <span class="product-pic">…</span><h3 class="t-h3">…</h3><p class="t-small">…</p><p class="product-price t-title">…</p>
+       <div class="sec-actions"><button class="btn btn-secondary is-mono" type="button" disabled>Купити</button></div></li>
+   The button is a <button disabled>, not an <a>: a link cannot be switched off; `.is-mono` (button.css) keeps it without colour —
+   white at .25 on the dark ground, black on paper. The badge's words are the page's (its language). */
+.product-badge { position: absolute; z-index: 3; top: var(--space-24); left: var(--space-24); margin: 0;
+  display: inline-flex; align-items: center; gap: calc(var(--space-4) + var(--space-2)); height: calc(var(--number-24) + var(--space-4));
+  padding: 0 var(--space-12) 0 var(--space-8); border-radius: var(--radius-pill);
+  --badge-dot: var(--blue-500); --badge-ink: var(--info);
+  background: color-mix(in srgb, var(--badge-dot) 20%, transparent); color: var(--badge-ink);
+  font-family: var(--font-primary); font-size: var(--text-12); font-weight: var(--weight-medium); line-height: 1; white-space: nowrap; pointer-events: none; }
+.product-badge::before { content: ''; flex: none; width: calc(var(--number-4) + var(--space-2)); height: calc(var(--number-4) + var(--space-2));
+  border-radius: 50%; background: var(--badge-dot); }
+.product-card.is-unavailable :is(.product-pic, .product-row-pic) { opacity: .5; }
+.product-card.is-unavailable .product-price { opacity: .4; }
+@media (max-width: 767px) {
+  .sec-products.is-m-row .product-card > .product-badge { position: static; grid-row: auto; justify-self: start; margin-bottom: var(--space-8); }
 }
 
 /* CARDS UNDER THEIR BANNER (2026-12-08, from the A1 landing): a board of product cards right under a banner is one group with it — the

@@ -18,6 +18,7 @@
      Nothing happens before init: a page that counts on its own (the A1 landing today) does not load or call it.
    KitBuy.sync() — after a count changed somewhere else (the form itself): every card shows its own count again.
    Event: 'kit-buy' on the card after each change, detail { code, n }.
+   A card with .is-unavailable (section.css «UNAVAILABLE») is never counted: its button stays, no − n +, a click does nothing.
    The look: section.css «BUY → COUNT» (.product-count, 144 wide, the kit's stepper).
    ──────────────────────────────────────────────────────────────────────── */
 (function () {
@@ -43,6 +44,7 @@
   function sync() {
     if (!cfg) return;
     [].forEach.call(document.querySelectorAll('.sec-actions > [data-add]'), function (b) {
+      if (b.closest('.is-unavailable')) { b.hidden = false; var gone = b.parentNode.querySelector('.product-count'); if (gone) gone.hidden = true; return; }
       var n = getN(b.dataset.add), st = counter(b);
       b.hidden = n > 0; st.hidden = n < 1;
       st.querySelector('.product-count-n').textContent = n;
@@ -55,6 +57,7 @@
     var acts = t.closest('.sec-actions'), b = acts && acts.querySelector(':scope > [data-add]'); if (!b) return;
     e.preventDefault();
     var card = b.closest('.product-card, .card'), code = b.dataset.add, add = t === b;
+    if (b.disabled || (card && card.classList.contains('is-unavailable'))) return;
     var n = setN(code, getN(code) + (add ? 1 : +t.dataset.cardStep), card);
     sync();
     /* the focus stays on the card: on + once «Buy» has gone, back on «Buy» once the count is 0 */
