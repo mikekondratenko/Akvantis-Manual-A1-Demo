@@ -93,6 +93,7 @@
   var slide = function (el, show, now) {
     if (el.hidden === !show) return;
     if (el.__slide) el.__slide.cancel();
+    if (now || still) { el.hidden = !show; return; }   /* nothing drawn: nothing measured (2026-12-10, a style recount a group on load) */
     var parent = el.parentElement, was = !el.hidden && el.getClientRects().length ? getComputedStyle(el).display : '';
     el.hidden = !show;
     if (now || still || !parent || !parent.getClientRects().length || el.matches('.choice-group.is-pick > .choice-more')) return;

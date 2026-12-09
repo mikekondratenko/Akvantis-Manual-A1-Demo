@@ -64,14 +64,13 @@
   }
   /* the first fold of a run draws the line over it too: the section shown before it (a hidden one does not count) is not a fold */
   function edges () {
-    made.forEach(function (m) {
-      var p = m.sec.previousElementSibling;
-      while (p && (p.hidden || getComputedStyle(p).display === 'none')) p = p.previousElementSibling;
-      m.sec.classList.toggle('is-mfold-first', !(p && p.classList.contains('has-mfold')));
-      var n = m.sec.nextElementSibling;
-      while (n && (n.hidden || getComputedStyle(n).display === 'none')) n = n.nextElementSibling;
-      m.sec.classList.toggle('is-mfold-last', !(n && n.classList.contains('has-mfold')));
-    });
+    /* all read first, then all set (2026-12-10): read between the sets, each one made the page count its styles again */
+    var gone = function (x) { return x.hidden || getComputedStyle(x).display === 'none'; };
+    made.map(function (m) {
+      var p = m.sec.previousElementSibling; while (p && gone(p)) p = p.previousElementSibling;
+      var n = m.sec.nextElementSibling; while (n && gone(n)) n = n.nextElementSibling;
+      return [m, !(p && p.classList.contains('has-mfold')), !(n && n.classList.contains('has-mfold'))];
+    }).forEach(function (x) { x[0].sec.classList.toggle('is-mfold-first', x[1]); x[0].sec.classList.toggle('is-mfold-last', x[2]); });
   }
   function sync () {
     if (mq.matches) { [].forEach.call(document.querySelectorAll('section[data-mfold]'), wrap); }
@@ -109,7 +108,8 @@
         if (s) w += s.getBoundingClientRect().width + (parseFloat(getComputedStyle(b).columnGap) || 0);
         if (w > max) max = w;
       });
-      if (max) document.documentElement.style.setProperty('--fold-rule-w', Math.ceil(max) + 'px');
+      var v = Math.ceil(max) + 'px', r = document.documentElement.style;
+      if (max && r.getPropertyValue('--fold-rule-w') !== v) r.setProperty('--fold-rule-w', v);   /* set on the root only when it changes */
     }
     function soon() { clearTimeout(t); t = setTimeout(measure, 120); }
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', soon); else soon();
