@@ -1969,21 +1969,21 @@ img.slide-media.is-object { object-fit: contain; padding: 12% 20% 16%; }
 .order-step-val { margin-left: auto; padding-left: var(--space-16); color: var(--ink-muted); font-weight: var(--weight-regular);
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
 .order-step .panel-title[aria-expanded="true"] .order-step-val { display: none; }
-/* THE BASKET IN ITS STEP (2026-12-09, order.js): the product's step, closed, lists what was taken — picture · name × n · price — and the
-   sum; open, it goes (the cards say it). A tap on it opens the step. */
-.order-step-items { padding: 0 var(--space-24) var(--space-24); cursor: pointer; }
-.order-step:has(> .panel-title[aria-expanded="true"]) > .order-step-items { display: none; }
-.order-step-items[hidden] { display: none; }
-.order-step-items ul { display: grid; gap: var(--space-8); margin: 0; padding: 0; list-style: none; }
-.order-step-items li { display: flex; align-items: center; gap: var(--space-12); font-size: var(--type-small); }
-.order-step-items-pic { display: flex; flex: none; gap: var(--space-4); }
-.order-step-items-pic > * { width: var(--number-40); height: var(--number-40); object-fit: contain; border-radius: 0; }
-.order-step-items-name { flex: 1; min-width: 0; }
-.order-step-items-name b { font-weight: var(--weight-medium); white-space: nowrap; }
-.order-step-items-p { flex: none; font-variant-numeric: tabular-nums; }
-.order-step-items-total { display: flex; justify-content: space-between; margin: var(--space-12) 0 0; padding-top: var(--space-12);
+/* YOUR ORDER (2026-12-09, order.js): a plate of its own above the steps — what was taken: picture · name × n · price (its second
+   price under it) — and the sum. Not a step: no number, no fold. */
+.order-basket { padding: var(--space-24); color: var(--ink); }
+.order-basket[hidden] { display: none; }
+.order-basket-title { margin: 0 0 var(--space-16); font-size: var(--type-title); }
+.order-basket ul { display: grid; gap: var(--space-8); margin: 0; padding: 0; list-style: none; }
+.order-basket li { display: flex; align-items: center; gap: var(--space-12); font-size: var(--type-small); }
+.order-basket-pic { display: flex; flex: none; gap: var(--space-4); }
+.order-basket-pic > * { width: var(--number-40); height: var(--number-40); object-fit: contain; border-radius: 0; }
+.order-basket-name { flex: 1; min-width: 0; }
+.order-basket-name b { font-weight: var(--weight-medium); white-space: nowrap; }
+.order-basket-p { display: grid; flex: none; justify-items: end; font-variant-numeric: tabular-nums; }
+.order-basket-total { display: flex; justify-content: space-between; align-items: start; margin: var(--space-12) 0 0; padding-top: var(--space-12);
   border-top: var(--hairline) solid var(--rule-soft); font-size: var(--type-small); }
-.order-step-items-total b { font-weight: var(--weight-medium); font-variant-numeric: tabular-nums; }
+.order-basket-total .order-basket-p { font-weight: var(--weight-medium); }
 .order-step .panel-body { color: var(--ink); font-size: var(--type-small); gap: var(--space-16); }
 .order-step .panel-body > :first-child { margin-top: var(--space-8); }
 .order-step .sec-actions { justify-content: flex-end; margin-top: var(--space-8); }

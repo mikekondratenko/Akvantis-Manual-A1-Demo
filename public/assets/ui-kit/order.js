@@ -166,14 +166,13 @@
       return bits.join(' · ');
     };
 
-    /* THE BASKET IN ITS STEP (2026-12-09, Michael: «в форме не видно, что ты заказал»): the step that holds the product, closed,
-       lists under its title what was taken in it — a picture, the name, «× n», the price — and their sum, instead of the one cut-off
-       line of its value (a switch's words — «Order cartridges separately» — are not a value). Open, the cards themselves say it.
-       data-name-counts="…" on that step: its name while only counted cards are taken, its data-need choice not (cartridges only —
-       «Your order», not «Choose a bundle»). */
+    /* YOUR ORDER (2026-12-09, Michael: «мы совместили блок оберіть комплектацію а показываем ваше замовлення — разделить»): what
+       was taken in the product's step — a picture, the name, «× n», the price with its second price — and the sum, in a plate of its
+       own above the steps («Your order», no number; it is not a step). The step keeps only its choice: its value line is the chosen
+       bundle, nothing when only counted cards are taken. data-name-counts="…" on that step: its name then (the A1 landing's «Add A1»). */
     var basket = function (s) {
       if (!s) return;
-      var title = s.querySelector('.panel-title'), nm = s.querySelector('.order-step-name'), val = s.querySelector('.order-step-val');
+      var nm = s.querySelector('.order-step-name'), val = s.querySelector('.order-step-val');
       var rows = [], sum = 0, open = false;
       $$(s, 'input:checked:not(:disabled):not([data-alt]):not([role="switch"])').filter(live).forEach(function (i) {
         var c = i.closest('.choice'); if (!c || !c.hasAttribute('data-price')) return;
@@ -183,19 +182,24 @@
         var i = c.querySelector('input[type=number]'), n = +i.value || 0; if (!n) return;
         var p = c.dataset.price; if (p === undefined || p === '') open = true; else sum += +p * n;
         rows.push({ pics: $$(c, '.choice-pic').slice(0, 1), name: label(i), n: n, p: p === undefined || p === '' ? null : +p * n }); });
+      var need = s.dataset.need, needIn = need && form.querySelector('input[name="' + need + '"]:checked:not(:disabled)');
       if (nm && s.dataset.nameCounts) { if (nm.dataset.base == null) nm.dataset.base = nm.textContent;
-        var need = s.dataset.need, needOn = need && form.querySelector('input[name="' + need + '"]:checked:not(:disabled)');
-        nm.textContent = !needOn && rows.length ? T(s.dataset.nameCounts) : nm.dataset.base; }
-      var box = s.querySelector(':scope > .order-step-items');
-      if (!rows.length || s.classList.contains('is-locked')) { if (box) box.hidden = true; if (val) val.hidden = false; return; }
-      if (!box) { box = document.createElement('div'); box.className = 'order-step-items'; title.after(box);
-        box.addEventListener('click', function () { title.click(); }); }
-      box.hidden = false; if (val) val.hidden = true;
-      box.innerHTML = '<ul>' + rows.map(function (r) {
-        return '<li><span class="order-step-items-pic">' + r.pics.map(function (p) { var c = p.cloneNode(true); c.removeAttribute('id'); if (c.tagName === 'IMG') c.alt = ''; return c.outerHTML; }).join('') + '</span>'
-          + '<span class="order-step-items-name">' + esc(r.name) + (r.n > 1 ? ' <b>× ' + r.n + '</b>' : '') + '</span>'
-          + '<span class="order-step-items-p">' + eur(r.p) + '</span></li>'; }).join('') + '</ul>'
-        + (rows.length > 1 ? '<p class="order-step-items-total"><span>' + esc(T('Total')) + '</span><b>' + (open ? eur(null) : eur(sum)) + '</b></p>' : '');
+        nm.textContent = !needIn && rows.length ? T(s.dataset.nameCounts) : nm.dataset.base; }
+      var card = form.querySelector('.order-basket');
+      if (!rows.length || s.classList.contains('is-locked')) { if (card) card.hidden = true; return; }
+      if (!card) { card = document.createElement('div'); card.className = 'plate order-basket'; s.parentNode.insertBefore(card, s.parentNode.firstElementChild); }
+      if (val) val.innerHTML = needIn ? labelHtml(needIn) : '';
+      /* the second price (THE SECOND PRICE below): the hryvnia of a € form charged in hryvnia, or the € of a form in another currency */
+      var uah = +form.dataset.uahRate, rt = +form.dataset.rate, grn = new Intl.NumberFormat('uk-UA', { maximumFractionDigits: 0 });
+      var alt = function (n) { if (n == null) return '';
+        var t = cur === 'EUR' ? (uah ? grn.format(Math.round(n * uah)) + '\u00a0грн' : '') : (rt ? '€' + Math.round(n) : '');
+        return t ? '<span class="price-alt t-small">' + t + '</span>' : ''; };
+      var price = function (n) { return '<span class="order-basket-p">' + eur(n) + alt(n) + '</span>'; };
+      card.hidden = false;
+      card.innerHTML = '<p class="order-basket-title">' + esc(T('Your order')) + '</p><ul>' + rows.map(function (r) {
+        return '<li><span class="order-basket-pic">' + r.pics.map(function (p) { var c = p.cloneNode(true); c.removeAttribute('id'); if (c.tagName === 'IMG') c.alt = ''; return c.outerHTML; }).join('') + '</span>'
+          + '<span class="order-basket-name">' + esc(r.name) + (r.n > 1 ? ' <b>× ' + r.n + '</b>' : '') + '</span>' + price(r.p) + '</li>'; }).join('') + '</ul>'
+        + (rows.length > 1 ? '<p class="order-basket-total"><span>' + esc(T('Total')) + '</span>' + price(open ? null : sum) + '</p>' : '');
     };
 
     var ready = false;   /* the first pass draws the form as it is — nothing slides in on load */
