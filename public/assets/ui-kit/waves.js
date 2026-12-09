@@ -367,6 +367,8 @@
 
   /* Every `[data-waves]` on the page, mounted once. The attribute may carry JSON. */
   function auto (root) {
+    /* a weak device (the page's <html data-lite>, 2026-12-09 perf): no sheet at all — its card paints its --lite-bg (below) */
+    if (global.document.documentElement.hasAttribute('data-lite')) return;
     var list = (root || global.document).querySelectorAll('canvas[data-waves]:not([data-waves-on])');
     for (var i = 0; i < list.length; i++) {
       var el = list[i], opts = null;
