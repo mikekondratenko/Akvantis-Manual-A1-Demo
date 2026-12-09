@@ -366,7 +366,10 @@
      screen are in at once. Grid cards get --rv-i (the 0.3 s steps). Slides rise like cards when their section
      is in — those in view 0.3 s apart (--rv-d), the rest at once; not on a phone. Not under reduced motion. */
   (function reveal() {
-    if (matchMedia('(prefers-reduced-motion: reduce)').matches || !('IntersectionObserver' in window)) return;
+    /* ON A PHONE THE SECTIONS STAND STILL (2026-12-09, Michael: «отключить анимацию, когда секции сдвигаются по позиции наверх при
+       скролле и opacity … и появление текста в текстовых секциях … на уровне кита»): up to 767 no section, card or banner word
+       rises or fades in on the scroll — they are simply there; every other motion of the kit stays. */
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches || matchMedia('(max-width: 767px)').matches || !('IntersectionObserver' in window)) return;
     var secs = [].slice.call(document.querySelectorAll('section.sec')).filter(function (s) { return !s.parentNode.closest('section.sec') && !still(s); });
     if (!secs.length) return;
     var CARDS = ':is(.sec-cards-grid, .sec-products-grid, .sec-bento-grid, .fig-grid, .tech-grid, .num-grid, .sec-grid) > *';
@@ -827,7 +830,7 @@
 /* EACH CARD BY ITSELF (2026-12-09, from the A1 landing; section.css) — inside .is-cards-each every grid card comes in when it is itself
    12 % into the window; cards reached together 1 step apart (three at most), their delay dropped after so a later fade has none */
 (function () {
-  var box = document.querySelector('.is-cards-each'); if (!box) return;
+  var box = document.querySelector('.is-cards-each'); if (!box || matchMedia('(max-width: 767px)').matches) return;   /* a phone: still (REVEAL) */
   var cards = [].slice.call(box.querySelectorAll('.sec-cards-grid > *, .sec-products-grid > *, .sec-bento-grid > *, .fig-grid .fig-card, .tech-grid .tech-card'));
   if (!cards.length) return;
   cards.forEach(function (c) { c.classList.add('rv-card'); });

@@ -2731,9 +2731,6 @@ html.sec-measuring :is(.rv, .rv *) { transform: none !important; translate: none
 .rv-card:not(.is-in) { opacity: 0 !important; transform: translate3d(0, calc(var(--reveal-y) * 1.5), 0) !important; }
 .rv-card.is-in { opacity: 1 !important; transform: none !important; }
 html.sec-measuring .rv-card { transform: none !important; translate: none !important; transition: none !important; }
-/* a card inside a fold (a phone's folded section, mobile-fold.js) is brought in by the fold opening — no rise of its own after it (2026-12-09,
-   Michael: «картки фільтрів і кранів стають на місце ривками і з запізненням») */
-.panel-fold .rv-card { opacity: 1 !important; transform: none !important; transition: background-color .45s var(--ease-standard, ease), color .45s !important; }   /* EVEN ROOM measures the page at rest */
 
 /* ── FROM THE A1 LANDING'S #id RULES (2026-12-09, Michael: «доработать кит, чтобы избавиться от наслоений») ── */
 /* .is-m-stack on .sec-cards: on a phone the cards one under another (not a sideways strip), 8 apart, standing still */
