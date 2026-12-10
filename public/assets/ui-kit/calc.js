@@ -13,8 +13,8 @@
      data-bottles-max  the bottles slider's end: 40
      data-money        the figure's pattern, {n} the number: «€{n}» (default) — «{n} €» on a German page
      data-money-alt    the second figure's: «{n} грн» (default)
-   Two sliders (the kit's .range, range.css; 14:15): the people — their icons lit over it, one each — and the
-   bottles a month. Moving the people sets the bottles to people × per person; the bottles move on their own
+   Two sliders (the kit's .range, range.css; 14:15): the people and the bottles a month, each with its icons over
+   it — one a unit, only as many as the number (.calc-icons[data-icon], 14:22). Moving the people sets the bottles to people × per person; the bottles move on their own
    too, for a household that knows what it drinks. Every word after a number takes its form from its
    [data-plural] («|» between the forms: one|other, or one|few|many).
    The period: a third slider (14:17), over the stops of .calc-stops — <li data-days="7">For a week</li> … — its
@@ -53,7 +53,7 @@
     var tpl = d.money || '€{n}', tplAlt = d.moneyAlt || '{n} грн';
     var range = q('[data-calc="people"]'), out = q('.calc-field.is-people .calc-n'), word = q('.calc-field.is-people [data-plural]');
     var brange = q('[data-calc="bottles"]'), rateN = q('.calc-field.is-bottles .calc-n'), rateW = q('.calc-field.is-bottles [data-plural]'), when = q('.calc-when-t');
-    var people = [].slice.call(root.querySelectorAll('.calc-people > *'));
+
     var cntN = q('.calc-count .calc-n'), cntW = q('.calc-count [data-plural]');
     var forms = function (el) { return el ? el.getAttribute('data-plural').split('|') : null; };
     var fWord = forms(word), fRate = forms(rateW), fCnt = forms(cntW);
@@ -68,11 +68,22 @@
     var month = Math.min(bmax, n * per), jugs = 0;
     if (range) { range.min = min; range.max = max; range.step = 1; range.value = n; }
     if (brange) { brange.min = 1; brange.max = bmax; brange.step = 1; brange.value = month; }
-    var cnt = q('.calc-people');
-    if (cnt && !people.length) {
-      var h = ''; for (var i = 0; i < max; i++) h += window.KitIcons ? KitIcons.svg('user', { size: 24 }) : '<i data-icon="user" data-size="24"></i>';
-      cnt.innerHTML = h; people = [].slice.call(cnt.children);
-    }
+    /* a row of icons over a slider — .calc-icons[data-icon] in its .calc-field: one icon a unit, only as many as the
+       number (14:22: no faint ones); the row keeps the height it needs at the slider's end, so nothing moves */
+    var rows = [].slice.call(root.querySelectorAll('.calc-icons')).map(function (row) {
+      var top = row.closest('.is-bottles') ? bmax : max, name = row.getAttribute('data-icon') || 'user', h = '';
+      for (var i = 0; i < top; i++) h += window.KitIcons ? KitIcons.svg(name, { size: 24 }) : '<i data-icon="' + name + '" data-size="24"></i>';
+      row.innerHTML = h;
+      return { row: row, top: top, bottles: !!row.closest('.is-bottles'), kids: [].slice.call(row.children) };
+    });
+    var hold = function () {
+      rows.forEach(function (r) {
+        var cs = getComputedStyle(r.row), gap = parseFloat(cs.columnGap) || 0, rg = parseFloat(cs.rowGap) || 0;
+        var size = parseFloat(cs.getPropertyValue('--calc-i')) || 24, per = Math.max(1, Math.floor((r.row.clientWidth + gap) / (size + gap)));
+        var lines = Math.ceil(r.top / per);
+        r.row.style.minHeight = (lines * size + (lines - 1) * rg) + 'px';
+      });
+    };
     /* the kit's fill, measured to the handle's centre — Kit.range's arithmetic (kit.js), for a page without kit.js */
     var fill = function (input) {
       var r = input && input.parentNode, f = r && r.querySelector('.range-fill'); if (!f) return;
@@ -108,7 +119,7 @@
       if (fWord) word.textContent = form(fWord, n);
       if (rateN) rateN.textContent = fmt0.format(month);
       if (fRate) rateW.textContent = form(fRate, month);
-      people.forEach(function (p, i) { p.classList.toggle('is-on', i < n); });
+      rows.forEach(function (r) { var k = r.bottles ? month : n; r.kids.forEach(function (c, i) { c.classList.toggle('is-on', i < k); }); });
       if (range) { range.value = n; range.setAttribute('aria-valuetext', n + (word ? ' ' + word.textContent : '')); fill(range); }
       if (brange) { brange.value = month; brange.setAttribute('aria-valuetext', month + (rateW ? ' ' + rateW.textContent : '')); fill(brange); }
       if (stops.length && when) when.textContent = stops[at].textContent;
@@ -128,7 +139,8 @@
 
     if (range) range.addEventListener('input', function () { var v = +range.value; if (v !== n) { n = v; month = Math.min(bmax, n * per); show(); } });
     if (brange) brange.addEventListener('input', function () { var v = +brange.value; if (v !== month) { month = v; show(); } });
-    addEventListener('resize', function () { fill(range); fill(brange); fill(prange); });
+    addEventListener('resize', function () { fill(range); fill(brange); fill(prange); hold(); });
+    hold();
     if (prange) prange.addEventListener('input', function () { var v = +prange.value; if (v !== at && stops[v]) { at = v; days = +stops[v].dataset.days; show(); } });
     if (box && window.ResizeObserver) new ResizeObserver(draw).observe(box);
     show();

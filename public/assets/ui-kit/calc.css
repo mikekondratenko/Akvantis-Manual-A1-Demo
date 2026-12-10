@@ -14,7 +14,7 @@
        cartridges — each its icon and its price for the period, large; under them which is cheaper and by how much
      (the drawing: one icon is one bottle, always; the icons shrink to fit a box of a set height,
        24 → 6 px; what still does not fit is «+N» in its corner)
-     the difference on a plate of its own: light cyan for «A1 is cheaper by», light red for «A1 costs more by»;
+     the difference on a plate of its own: light cyan for «You will save» (14:22), light red for «A1 costs more by»;
        its figure the sides' size, in the accent or the danger red (14:10: every figure in one place, left)
    Nothing changes height with the number or the period: nothing on the page moves.
 
@@ -22,11 +22,12 @@
      <div class="calc" data-device="495" data-yearly="127.5" data-life="5" data-bottle-alt="130" data-rate="48" data-value="4" data-per-person="2">
        <div class="calc-field is-people">
          <p class="calc-label" id="calcP"><b class="calc-n">4</b> <span data-plural="person at home|people at home">people at home</span></p>
-         <div class="calc-people" aria-hidden="true"></div>
+         <div class="calc-icons" data-icon="user" aria-hidden="true"></div>
          <div class="range"><div class="range-track"></div><div class="range-fill"></div><input class="range-input" type="range" data-calc="people" aria-labelledby="calcP"></div>
        </div>
        <div class="calc-field is-bottles">
          <p class="calc-label" id="calcB"><b class="calc-n">8</b> <span data-plural="bottle a month|bottles a month">bottles a month</span></p>
+         <div class="calc-icons" data-icon="water-jug" aria-hidden="true"></div>
          <div class="range"><div class="range-track"></div><div class="range-fill"></div><input class="range-input" type="range" data-calc="bottles" aria-labelledby="calcB"></div>
        </div>
        <div class="calc-field is-period">
@@ -34,13 +35,13 @@
          <ol class="calc-stops" data-at="6" hidden><li data-days="7">For a week</li><li data-days="14">For 2 weeks</li><li data-days="30.42">For a month</li> … <li data-days="1826.25">For 5 years</li></ol>
          <div class="range"><div class="range-track"></div><div class="range-fill"></div><input class="range-input" type="range" data-calc="period" aria-labelledby="calcT"></div>
        </div>
-       <div class="calc-jugs" aria-hidden="true"></div>
+       <div class="calc-jugs" aria-hidden="true"></div>   (optional — the period's bottles drawn; the A1 landing leaves it out since 14:22)
        <div class="calc-sides">
          <div class="calc-side is-bottles"><p class="calc-head"><i data-icon="water-jug"></i><span>Bottles with delivery</span></p><p class="calc-v"></p></div>
          <div class="calc-side is-device"><p class="calc-head"><i data-icon="a1-vertical"></i><span>A1 with cartridges</span></p><p class="calc-v"></p></div>
        </div>
        <div class="calc-sum" aria-live="polite">
-         <p class="calc-say"><span class="is-plus">A1 is cheaper by</span><span class="is-minus">A1 costs more by</span></p>
+         <p class="calc-say"><span class="is-plus">You will save</span><span class="is-minus">A1 costs more by</span></p>
          <p class="calc-v is-big"></p>
        </div>
        <p class="calc-note">…how it is counted…</p>
@@ -62,6 +63,19 @@
 .calc { display: grid; gap: var(--space-24); padding: var(--space-24); color: var(--ink); text-align: start; font-variant-numeric: tabular-nums;
   --calc-jugs-h: 72px; }
 @media (min-width: 768px) { .calc { padding: var(--space-40); --calc-jugs-h: 64px; } }
+/* COMPACT (14:22): on a phone the gaps a step tighter; from 768 two columns — the three sliders on the left, the two
+   prices and the difference on the right, the note under both */
+@media (max-width: 767px) { .calc { gap: var(--space-16); } }
+@media (min-width: 768px) {
+  .calc { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: var(--space-48); align-items: start; }
+  .calc > .calc-field.is-people { grid-area: 1 / 1; }
+  .calc > .calc-field.is-bottles { grid-area: 2 / 1; }
+  .calc > .calc-field.is-period { grid-area: 3 / 1; }
+  .calc > .calc-jugs { grid-area: 4 / 1 / 5 / 3; }
+  .calc > .calc-sides { grid-area: 1 / 2; align-self: start; }
+  .calc > .calc-sum { grid-area: 2 / 2 / 4 / 3; align-self: start; }
+  .calc > .calc-note { grid-area: 5 / 1 / 6 / 3; }
+}
 .callout-more .panel-body > .calc { padding: var(--space-16) 0 var(--space-24); }   /* in the frame: the frame's inset is its own */
 
 /* THE QUESTION — the figure in it, large */
@@ -69,10 +83,12 @@
 .calc-label > .calc-n { font-weight: inherit; }   /* the number in the words' own size: only money is large (14:10) */
 .calc-field { display: grid; gap: var(--space-8); }
 .calc-field > .range { margin-top: var(--space-4); }
-/* the people, drawn: one icon each, lit up to the number (the rest faint, so the row never moves) */
-.calc-people { display: flex; gap: var(--space-4); color: var(--ink); }
-.calc-people > * { width: 24px; height: 24px; opacity: .18; transition: opacity var(--duration-fast); }
-.calc-people > .is-on { opacity: 1; }
+/* the people and the bottles, drawn: one icon a unit, only as many as the number — no faint ones (14:22); the row's
+   height for the slider's end is held by calc.js, so a row that wraps moves nothing */
+.calc-icons { --calc-i: 24px; display: flex; flex-wrap: wrap; gap: var(--space-4); color: var(--ink); }
+.calc-icons > * { flex: none; width: var(--calc-i); height: var(--calc-i); }
+.calc-icons > :not(.is-on) { display: none; }
+.calc-field.is-bottles .calc-icons { --calc-i: 16px; gap: var(--space-4) var(--space-2); }   /* up to 40: small, in two or three rows */
 
 /* THE TWO SIDES — side by side, the figures large */
 .calc-sides { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-16); }
@@ -82,7 +98,7 @@
 .calc-side { display: grid; gap: var(--space-8); align-content: start; min-width: 0; }
 .calc-head { display: flex; align-items: center; min-height: 2.6em; line-height: 1.3; gap: var(--space-8); margin: 0; font-size: var(--type-body); font-weight: var(--weight-medium); }
 .calc-head > svg, .calc-head > i { flex: none; width: 24px; height: 24px; }
-.calc-v { display: grid; justify-items: start; margin: 0; font-size: var(--type-h1); font-weight: var(--weight-medium); line-height: 1.1; white-space: nowrap; }
+.calc-v { display: grid; justify-items: start; margin: 0; font-size: var(--type-h2); font-weight: var(--weight-medium); line-height: 1.1; white-space: nowrap; }
 .calc-v > .price-alt { display: block; margin: var(--space-4) 0 0; font-size: var(--type-small); line-height: 1.3; color: var(--ink-muted); font-weight: var(--weight-regular); }
 
 /* THE BOTTLES, DRAWN — one icon one bottle. Two masked strips (the full rows, the last row), sized by calc.js;
