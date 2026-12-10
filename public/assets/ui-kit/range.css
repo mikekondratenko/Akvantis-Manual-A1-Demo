@@ -1,0 +1,77 @@
+/* ─────────────────────────────────────────────────────────────────────────────
+   Range — the kit's slider (moved out of kit.css on 2026-12-10, as segmented.css was: a reading page —
+   the A1 landing's calculator — wants the control and cannot link kit.css). kit.css @imports this file,
+   so every tool gets it exactly as before. Requires tokens.css.
+
+   Markup — what Kit.range() (kit.js) builds around an <input type="range">; on a page without kit.js,
+   by hand, and the page's script sets the fill's width (calc.js does, with Kit.range's arithmetic):
+     <div class="range"><div class="range-track"></div><div class="range-fill"></div>
+       <input class="range-input" type="range" min="1" max="8" value="4"></div>
+   ───────────────────────────────────────────────────────────────────────────── */
+
+/* ══════════════ SLIDER ══════════════
+   The donor's range selector, geometry and all: a 7px bar at radius 4 — already a full
+   pill at that height — and a 24px round handle.
+
+   Color is the dark reading of the library's two roles. Drawn there on white, track
+   --black/100 and fill --black/1000; inverted here the fill and handle go --white and
+   the empty part becomes a translucent white wash, so it sits at the edge of visible and
+   picks up whatever surface it is laid on. The accent stays out of it — this control
+   reports a value, it does not ask for a decision.
+
+   The visible bar is two plain elements with a native <input type="range"> laid over
+   them, invisible. Keyboard stepping, focus and value semantics come from the input; the
+   fill is a separate element because a gradient painted on the input cannot line up with
+   the handle — the thumb's centre travels from half a thumb in to half a thumb from the
+   far end, never the full width, so a percentage fill drifts by up to half a thumb at
+   the ends. Kit.range() does that arithmetic. */
+.value-row { display: flex; align-items: center; justify-content: space-between; margin-bottom: var(--space-8); gap: var(--space-8); }
+.value-row .val { font-size: var(--text-13); font-weight: var(--weight-semibold); font-variant-numeric: tabular-nums; }
+.ends { display: flex; justify-content: space-between; font-size: var(--text-11); color: var(--ink-faint); margin-top: var(--space-4); }
+
+.range { position: relative; width: 100%; height: 32px; }
+.range-track {
+  position: absolute; left: 0; right: 0; top: 50%; transform: translateY(-50%);
+  height: 7px; border-radius: 4px;
+  background: var(--white-10);
+  z-index: 0;
+}
+/* Width is written from JS in px, measured to the handle's centre. */
+.range-fill {
+  position: absolute; left: 0; top: 50%; transform: translateY(-50%);
+  height: 7px; border-radius: 4px;
+  background: var(--white);
+  z-index: 1;
+}
+/* 24px tall, so WebKit centres the thumb on the runnable track with no margin fudge;
+   the taller 32px hit area belongs to .range itself. */
+.range-input {
+  position: absolute; left: 0; top: 4px;
+  width: 100%; height: 24px; margin: 0; padding: 0;
+  -webkit-appearance: none; appearance: none;
+  background: transparent; border: none; outline: none;
+  cursor: pointer; z-index: 2;
+}
+.range-input::-webkit-slider-runnable-track { height: 24px; background: transparent; border: none; }
+.range-input::-moz-range-track { height: 24px; background: transparent; border: none; }
+.range-input::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 24px; height: 24px; border-radius: 50%;
+  background: var(--white); border: none; cursor: pointer;
+  box-shadow: var(--shadow-sm);
+}
+.range-input::-moz-range-thumb {
+  width: 24px; height: 24px; border-radius: 50%;
+  background: var(--white); border: none; cursor: pointer;
+  box-shadow: var(--shadow-sm);
+}
+/* The ring is two shadows — a dark gap first, then the white ring — so the focus mark
+   reads against the handle whatever sits behind it. */
+.range-input:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 3px var(--black-900), 0 0 0 5px var(--white); }
+.range-input:focus-visible::-moz-range-thumb { box-shadow: 0 0 0 3px var(--black-900), 0 0 0 5px var(--white); }
+.range.is-disabled { opacity: .4; pointer-events: none; }
+
+/* On paper: the filled part in the accent, the handle a white disc. */
+[data-theme="light"] .range-fill { background: var(--accent); }
+[data-theme="light"] .range-input::-webkit-slider-thumb { background: #FFFFFF; box-shadow: var(--shadow-sm), inset 0 0 0 var(--hairline) var(--white-14); }
+[data-theme="light"] .range-input::-moz-range-thumb { background: #FFFFFF; box-shadow: var(--shadow-sm), inset 0 0 0 var(--hairline) var(--white-14); }

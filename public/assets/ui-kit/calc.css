@@ -2,13 +2,14 @@
    CALC — what A1 saves against bottled water (2026-12-10, Michael — the A1 landing's «калькулятор
    выгоды», backlog 8.12 / 6.2; redrawn 13:39 and 13:54: one screen, a slider only, large figures,
    one icon one bottle, the difference in colour).
-   The behaviour: calc.js. Requires tokens.css, page.css (.plate), chips.css (.chips / .chip), type.css.
+   The behaviour: calc.js. Requires tokens.css, page.css (.plate), range.css (.range — the kit's slider), type.css;
+   icons.js (user, water-jug, a1-vertical).
 
    Top to bottom:
-     «4 people at home» — in the question itself, the words' size (only money is large); the slider under it sets it; under
-       that, small, what they drink: «≈ 8 bottles a month» (14:08, Michael: the people, not the bottles)
-     the period: chips, a week … 5 years
-     the period said again — «For a year · 96 bottles» — over the bottles, drawn
+     «4 people at home», their icons, the kit's slider (14:08 / 14:15, Michael: the people first); then «8 bottles a month»
+       and its own slider — set by the people (2 each), movable on its own. The numbers in the words' size: only money is large
+     the period, a third slider (14:17): a week … 5 years, said over it — «For a year · 96 bottles»
+     the bottles of the period, drawn
      the comparison (14:09): two sides side by side at every width — the bottles with delivery, A1 with its
        cartridges — each its icon and its price for the period, large; under them which is cheaper and by how much
      (the drawing: one icon is one bottle, always; the icons shrink to fit a box of a set height,
@@ -19,13 +20,20 @@
 
    Markup (every word is the page's; numbers only on .calc — calc.js):
      <div class="calc" data-device="495" data-yearly="127.5" data-life="5" data-bottle-alt="130" data-rate="48" data-value="4" data-per-person="2">
-       <p class="calc-label" id="calcL"><b class="calc-n">4</b> <span data-plural="person at home|people at home">people at home</span></p>
-       <p class="calc-rate">≈ <span class="calc-n">8</span> <span data-plural="bottle a month|bottles a month">bottles a month</span></p>
-       <input class="calc-range" type="range" aria-labelledby="calcL">
-       <div class="chips edge-fade calc-period" role="group" aria-label="Period">
-         <button class="chip" type="button" data-days="7" data-say="For a week" aria-pressed="false">Week</button> … data-days="365" …
+       <div class="calc-field is-people">
+         <p class="calc-label" id="calcP"><b class="calc-n">4</b> <span data-plural="person at home|people at home">people at home</span></p>
+         <div class="calc-people" aria-hidden="true"></div>
+         <div class="range"><div class="range-track"></div><div class="range-fill"></div><input class="range-input" type="range" data-calc="people" aria-labelledby="calcP"></div>
        </div>
-       <p class="calc-when"><span class="calc-when-t">For a year</span> <span class="calc-count"><span class="calc-n">96</span> <span data-plural="bottle|bottles">bottles</span></span></p>
+       <div class="calc-field is-bottles">
+         <p class="calc-label" id="calcB"><b class="calc-n">8</b> <span data-plural="bottle a month|bottles a month">bottles a month</span></p>
+         <div class="range"><div class="range-track"></div><div class="range-fill"></div><input class="range-input" type="range" data-calc="bottles" aria-labelledby="calcB"></div>
+       </div>
+       <div class="calc-field is-period">
+         <p class="calc-when" id="calcT"><span class="calc-when-t">For a year</span> <span class="calc-count"><span class="calc-n">96</span> <span data-plural="bottle|bottles">bottles</span></span></p>
+         <ol class="calc-stops" data-at="6" hidden><li data-days="7">For a week</li><li data-days="14">For 2 weeks</li><li data-days="30.42">For a month</li> … <li data-days="1826.25">For 5 years</li></ol>
+         <div class="range"><div class="range-track"></div><div class="range-fill"></div><input class="range-input" type="range" data-calc="period" aria-labelledby="calcT"></div>
+       </div>
        <div class="calc-jugs" aria-hidden="true"></div>
        <div class="calc-sides">
          <div class="calc-side is-bottles"><p class="calc-head"><i data-icon="water-jug"></i><span>Bottles with delivery</span></p><p class="calc-v"></p></div>
@@ -52,27 +60,24 @@
    A .plate.calc stands on its own anywhere else.
    ───────────────────────────────────────────────────────────────────────────── */
 .calc { display: grid; gap: var(--space-24); padding: var(--space-24); color: var(--ink); text-align: start; font-variant-numeric: tabular-nums;
-  --calc-jugs-h: 96px; }
-@media (min-width: 768px) { .calc { padding: var(--space-40); --calc-jugs-h: 72px; } }
+  --calc-jugs-h: 72px; }
+@media (min-width: 768px) { .calc { padding: var(--space-40); --calc-jugs-h: 64px; } }
 .callout-more .panel-body > .calc { padding: var(--space-16) 0 var(--space-24); }   /* in the frame: the frame's inset is its own */
 
 /* THE QUESTION — the figure in it, large */
 .calc-label { display: flex; align-items: baseline; gap: var(--space-8); margin: 0; font-size: var(--type-h3); font-weight: var(--weight-medium); }
 .calc-label > .calc-n { font-weight: inherit; }   /* the number in the words' own size: only money is large (14:10) */
-.calc-rate { margin: calc(var(--space-16) * -1) 0 0; font-size: var(--type-body); color: var(--ink-muted); }
-.calc-range { -webkit-appearance: none; appearance: none; display: block; width: 100%; height: var(--number-24); margin: calc(var(--space-8) * -1) 0 0;
-  background: none; cursor: pointer; touch-action: pan-y; --calc-p: 0%; }
-.calc-range::-webkit-slider-runnable-track { height: 4px; border-radius: 2px; background: linear-gradient(to right, var(--ink) var(--calc-p), var(--rule) var(--calc-p)); }
-.calc-range::-moz-range-track { height: 4px; border-radius: 2px; background: linear-gradient(to right, var(--ink) var(--calc-p), var(--rule) var(--calc-p)); }
-.calc-range::-webkit-slider-thumb { -webkit-appearance: none; width: 24px; height: 24px; margin-top: -10px; border: 0; border-radius: 50%; background: var(--ink); }
-.calc-range::-moz-range-thumb { width: 24px; height: 24px; border: 0; border-radius: 50%; background: var(--ink); }
-.calc-period { margin: 0 calc(var(--space-24) * -1); padding: 0 var(--space-24); }
-@media (min-width: 768px) { .calc-period { margin: 0; padding: 0; } }
+.calc-field { display: grid; gap: var(--space-8); }
+.calc-field > .range { margin-top: var(--space-4); }
+/* the people, drawn: one icon each, lit up to the number (the rest faint, so the row never moves) */
+.calc-people { display: flex; gap: var(--space-4); color: var(--ink); }
+.calc-people > * { width: 24px; height: 24px; opacity: .18; transition: opacity var(--duration-fast); }
+.calc-people > .is-on { opacity: 1; }
 
 /* THE TWO SIDES — side by side, the figures large */
 .calc-sides { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-16); }
-.calc-when { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-4) var(--space-12); margin: 0; padding-top: var(--space-24);
-  border-top: var(--hairline) solid var(--rule-soft); font-size: var(--type-h3); font-weight: var(--weight-medium); }
+.calc-when { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-4) var(--space-12); margin: 0; font-size: var(--type-h3); font-weight: var(--weight-medium); }
+.calc-stops[hidden] { display: none; }
 .calc-count { font-size: var(--type-body); font-weight: var(--weight-regular); color: var(--ink-muted); white-space: nowrap; }
 .calc-side { display: grid; gap: var(--space-8); align-content: start; min-width: 0; }
 .calc-head { display: flex; align-items: center; min-height: 2.6em; line-height: 1.3; gap: var(--space-8); margin: 0; font-size: var(--type-body); font-weight: var(--weight-medium); }
@@ -94,7 +99,7 @@
 .calc-more[hidden] { display: none; }
 
 /* THE DIFFERENCE — its sign in colour: the accent for a saving, red for a loss */
-.calc-sum { display: grid; gap: var(--space-8); padding: var(--space-24); border-radius: var(--radius-24); background: var(--cyan-a10); }
+.calc-sum { display: grid; gap: var(--space-4); padding: var(--space-16) var(--space-24); border-radius: var(--radius-24); background: var(--cyan-a10); }
 .calc.is-minus .calc-sum { background: var(--danger-surface); }
 .calc-say { margin: 0; font-size: var(--type-body); font-weight: var(--weight-medium); }
 .calc:not(.is-minus) .calc-say > .is-minus, .calc.is-minus .calc-say > .is-plus { display: none; }

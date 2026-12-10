@@ -58,8 +58,9 @@ ui-kit/kit/           →  <project>/public/assets/ui-kit/
 ├── segmented.css the segmented tabs (Kit.segmented) — kit.css @imports it; a page links it alone
 ├── calendar.css the date picker's popover (.cal) — the look of kit.css «CALENDAR», for a page without kit.css (2026-11-22)
 ├── calendar.js  the date picker on its own: input[data-calendar], DD.MM.YYYY, typeable; window.KitCalendar (parse, iso, bind) (2026-11-22)
-├── calc.css     what a device saves against bottled water: bottles a month (− n + and a slider) → the difference over 1 / 3 / 5 years, two prices (2026-12-10)
-├── calc.js      its behaviour: numbers from data-*, words from the markup; window.KitCalc.init; event kit-calc
+├── calc.css     the benefit calculator, A1 against bottles: people at home and bottles a month (two kit sliders) → a period → the bottles drawn, both prices, the difference on a tinted plate; folded as an infographic (2026-12-10)
+├── calc.js      its behaviour: numbers from data-*, words (and their plural forms, data-plural) from the markup; window.KitCalc.init; event kit-calc
+├── range.css    the slider (.range — track, fill, a native input over them), moved out of kit.css so a page can link it; kit.css @imports it; Kit.range() builds it in a tool (2026-12-10)
 ├── progress.css the progress plate (Kit.progress) — Figma Progress Bar; kit.css @imports it
 ├── status.css   status pills (.status-pill) and alert banners (.alert), by data-tone; kit.css @imports it
 ├── chips.css    a row of filters (.chips .chip, aria-pressed) and the EDGE FADE rule (.edge-fade) — whatever
