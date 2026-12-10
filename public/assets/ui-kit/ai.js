@@ -17,6 +17,8 @@
    same drop in the chat's head, alive while it thinks. The chat asks api/chat (src/chat.js: the page's own text, Claude when the
    worker has a key, else the best matching passage). D opens the blob's panel on a local copy (window.AKV_DEV). Ukraine only for now. */
 (function () {
+  /* the drop's still picture beside this file (ai-drop.webp), read while the script loads (2026-12-10) */
+  var HERE = (document.currentScript && document.currentScript.src) || '', STILL_PIC = HERE ? new URL('ai-drop.webp', HERE).href : '';
   /* NO AI ON THE LIVE SITE YET (2026-11-27 17:37, Michael: «in production switch the AI off for now — only on the local copy») —
      the drop and the chat are built only where AKV_DEV is (localhost, 127.0.0.1, a file); elsewhere html.lp-no-ai, and the bottom
      row closes up without the drop (landing.css «NO AI»). To bring it back: drop this line. */
@@ -120,10 +122,22 @@
     'a=mix(a,1.,uSolid);gl_FragColor=vec4(c*a,a);}'
   ].join('\n');
   var still = matchMedia('(prefers-reduced-motion: reduce)').matches, all = [];
+  /* A WEAK DEVICE AND THE FIRST LOAD (2026-12-10, perf: the drop's shader took about a second of a slow phone's main thread at load):
+     on a weak device (<html data-lite>) the drop is its picture (ai-drop.webp) and no WebGL starts; elsewhere the shader starts once
+     the page has loaded and the main thread is free — a busy or live asked of it before that starts it at once */
   function blob (cv, px, hoverEl) {
+    var none = { kick: function () {}, busy: function () {}, live: function () {} };
+    if (document.documentElement.hasAttribute('data-lite') && STILL_PIC) { cv.style.background = 'url("' + STILL_PIC + '") center / contain no-repeat'; return none; }
+    var real = null;
+    var start = function () { if (!real) real = make(cv, px, hoverEl); return real; };
+    var later = function () { (window.requestIdleCallback || function (f) { setTimeout(f, 200); })(start, { timeout: 2000 }); };
+    if (document.readyState === 'complete') later(); else addEventListener('load', later);
+    return { kick: function () { if (real) real.kick(); }, busy: function (on) { start().busy(on); }, live: function (on) { start().live(on); } };
+  }
+  function make (cv, px, hoverEl) {
     var gl = cv.getContext('webgl', { alpha: true, premultipliedAlpha: true, antialias: true });
     var no = { kick: function () {}, busy: function () {}, live: function () {} };   /* live too (2026-12-01: without WebGL — Googlebot, old phones — «R.live is not a function» stopped the rest of the drop's script) */
-    if (!gl) { cv.style.background = 'radial-gradient(circle at 35% 30%, #fff, #cfe6ff 45%, #9fc8f5 70%, transparent 72%)'; cv.style.borderRadius = '50%'; return no; }
+    if (!gl) { if (STILL_PIC) cv.style.background = 'url("' + STILL_PIC + '") center / contain no-repeat'; else { cv.style.background = 'radial-gradient(circle at 35% 30%, #fff, #cfe6ff 45%, #9fc8f5 70%, transparent 72%)'; cv.style.borderRadius = '50%'; } return no; }
     var sh = function (type, code) { var x = gl.createShader(type); gl.shaderSource(x, code); gl.compileShader(x);
       if (!gl.getShaderParameter(x, gl.COMPILE_STATUS) && o.dev) console.warn('blob shader:', gl.getShaderInfoLog(x)); return x; };
     var pr = gl.createProgram(); gl.attachShader(pr, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, FS)); gl.linkProgram(pr);

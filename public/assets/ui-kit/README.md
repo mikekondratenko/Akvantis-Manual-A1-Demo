@@ -502,3 +502,20 @@ Two widths — 1px at rest, 1.8px active — and colour by role, the same contra
 Nothing else: no 1.5, no 3. A line on paper reads thinner than the same line on black, so its
 colour, not its width, carries the difference — that is why the paper edge is a grey of the dark
 theme's weight, not the near-white it was.
+
+## Speed on a weak device (2026-12-10)
+
+Rules for every component, kept here so a page built from the kit is fast without its own fixes.
+
+- **A weak device is `<html data-lite>`.** The page sets it in its head (no GPU for WebGL, or a slow phone). Every moving picture
+  reads it: on `data-lite` it shows a still and starts nothing heavy. `waves.js` (no sheet), `gradient.js` (one still frame) and
+  `ai.js` (the drop as `ai-drop.webp`, no WebGL) do this.
+- **WebGL and other heavy starts wait for the page.** A shader, a 3D scene or a big canvas starts after `load`, when the main
+  thread is free (`requestIdleCallback`, 2 s at most), not while the page is loading. A user's own action (opening the chat)
+  may start it at once.
+- **A component's still picture lives beside its script** in `kit/` and is found from the script's own address
+  (`document.currentScript.src`), so every project gets it with the sync.
+- **Measure, don't guess, before setting a value.** Read all sizes first, then write all of them; never read between writes. A
+  value set on the page's root (`:root` custom properties) recounts the styles of the whole page: set it on the element that
+  reads it, and only when it changes.
+- **The picture that is the first screen's largest element** is never `loading="lazy"`.
