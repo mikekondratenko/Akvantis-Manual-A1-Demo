@@ -52,6 +52,11 @@
 .choice:not(.is-row) > input { position: absolute; opacity: 0; pointer-events: none; }
 .choice:not(.is-row):has(> input:focus-visible) { outline: var(--focus-ring); outline-offset: var(--focus-offset); }
 .choice:has(> input:disabled), .choice.is-disabled { opacity: .4; pointer-events: none; }
+/* EXPECTED (2026-12-10, Michael: «K3 — очікується»): .choice.is-soon — shown, not taken (its input disabled, or a count row that
+   cannot be counted), dimmed like a disabled one, with .choice-soon — «Expected» — on its own line under the words */
+.choice.is-soon { opacity: .4; pointer-events: none; }
+.choice-soon { display: flex; width: max-content; margin: var(--space-8) auto 0; }   /* the look is the product cards' badge: <span class="choice-soon product-badge"> */
+.choice .choice-soon.product-badge { position: static; }
 
 .choice-name, .choice > b, .choice > span > b { font-size: var(--type-title); line-height: var(--leading-snug); font-weight: var(--weight-semibold); text-wrap: balance; }
 /* The second line a step quieter than the muted ink (2026-10-25): --ink-faint — 4.25:1 on the

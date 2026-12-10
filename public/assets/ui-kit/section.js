@@ -747,6 +747,20 @@
    disabled. A finish's disc (.swatch-btn[data-product-finish]) is marked, its name (aria-label) is written into .product-finish-name,
    the card is tinted (.is-black for bk/black, .is-gold for gd/gold) and the strip is rebuilt in that finish on the same view. */
 (function () {
+  var T = function (s) { return (window.KitLang && KitLang.t && KitLang.t(s)) || s; };
+  /* A FINISH NOT ON SALE (2026-12-10, Michael: «K1 пока только в нержавейке, остальные — очікується; K3 — очікується»): a disc with
+     data-soon makes the card .is-unavailable (section.css «UNAVAILABLE») while it is chosen — the badge «Expected» (the page's own
+     .product-badge, or one made here), its Buy switched off; 'kit-unavailable' on the card tells the page */
+  function out (card, on) {
+    if (card.classList.contains('is-unavailable') === on && !on) return;
+    card.classList.toggle('is-unavailable', on);
+    var bd = card.querySelector(':scope > .product-badge');
+    if (!bd && on) { bd = document.createElement('span'); bd.className = 'product-badge'; bd.textContent = T('Expected'); card.insertBefore(bd, card.firstChild); }
+    if (bd) bd.hidden = !on;
+    var b = card.querySelector('.sec-actions > [data-add]');
+    if (b) { if (on) { b.setAttribute('aria-disabled', 'true'); b.classList.add('is-mono'); } else { b.removeAttribute('aria-disabled'); b.classList.remove('is-mono'); } }
+    card.dispatchEvent(new CustomEvent('kit-unavailable', { bubbles: true, detail: { on: on } }));
+  }
   function idx (tr) { return tr.clientWidth ? Math.round(tr.scrollLeft / tr.clientWidth) : 0; }
   function near (tr, i) {
     for (var k = i - 1; k <= i + 1; k++) { var im = tr.children[k]; if (im && im.dataset.src) { im.src = im.dataset.src; im.removeAttribute('data-src'); } }
@@ -769,6 +783,7 @@
     if (card.__gal) return; card.__gal = true;
     var on = card.querySelector('[data-product-finish].is-active') || card.querySelector('[data-product-finish]');
     build(card, on ? on.dataset.productFinish : 'st');
+    if (on && on.hasAttribute('data-soon')) out(card, true);
     var tr = card.querySelector('.product-gal-track'), tick = false; if (!tr) return;
     tr.addEventListener('scroll', function () { if (!tick) { tick = true; requestAnimationFrame(function () { tick = false; mark(card); }); } }, { passive: true });
     [].forEach.call(card.querySelectorAll('.product-gal-btn'), function (b) {
@@ -783,6 +798,7 @@
     [].forEach.call(card.querySelectorAll('[data-product-finish]'), function (x) { var on = x === sw; x.classList.toggle('is-active', on); x.setAttribute('aria-checked', on); });
     var f = sw.dataset.productFinish;
     card.classList.toggle('is-black', /^(black|bk)$/.test(f)); card.classList.toggle('is-gold', /^(gold|gd)$/.test(f));
+    out(card, sw.hasAttribute('data-soon'));
     var name = card.querySelector('.product-finish-name'); if (name) name.textContent = sw.getAttribute('aria-label');
     if (card.hasAttribute('data-gallery')) build(card, f);
     /* a row's cut-out in the finish (section.css «A CARD AS A ROW ON A PHONE»: data-row-<finish>) */

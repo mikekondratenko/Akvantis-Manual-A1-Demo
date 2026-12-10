@@ -2710,6 +2710,8 @@ body.has-dock .sec-footer, body.has-dock .foot { padding-bottom: calc(var(--numb
   border-radius: 50%; background: var(--badge-dot); }
 .product-card.is-unavailable :is(.product-pic, .product-row-pic) { opacity: .5; }
 .product-card.is-unavailable .product-price { opacity: .4; }
+/* A FINISH NOT ON SALE (2026-12-10, section.js): a disc with data-soon — chosen, the card is .is-unavailable for as long as it is chosen
+   (the badge shown, its Buy switched off — an <a> by aria-disabled, button.css). All its discs data-soon: unavailable from the start. */
 @media (max-width: 767px) {
   .sec-products.is-m-row .product-card > .product-badge { position: static; grid-row: auto; justify-self: start; margin-bottom: var(--space-8); }
 }

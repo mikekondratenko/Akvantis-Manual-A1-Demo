@@ -73,14 +73,15 @@
    something to press; at .12 it is only a trace of where the button will be. A disabled control is outside WCAG's contrast rule.
    `:hover` is said again because it is a separate rule and would otherwise keep lighting a button
    that cannot be pressed. */
-.btn:disabled { opacity: .25; cursor: default; }
-.btn:disabled:hover { background: var(--btn); }
+.btn:is(:disabled, [aria-disabled="true"]) { opacity: .25; cursor: default; }
+.btn[aria-disabled="true"] { pointer-events: none; }   /* a link switched off (2026-12-10: a product card's «Buy» <a> while its finish is not on sale) */
+.btn:is(:disabled, [aria-disabled="true"]):hover { background: var(--btn); }
 /* DARK GROUND (2026-10-26): the label is white — the button's own dark ink on cyan or white sank into
    the plate. RULE: the plate and the label are at ONE opacity, .25 (75 % off) — the plate is the
    button's colour at 25 %, the label white at 25 %. On paper and for a text button (no plate) the whole
    button is at .25, which is the same rule. */
-:root:not([data-theme="light"]) .btn:disabled:not(.btn-text, .is-mono),
-:root:not([data-theme="light"]) .btn:disabled:not(.btn-text, .is-mono):hover {
+:root:not([data-theme="light"]) .btn:is(:disabled, [aria-disabled="true"]):not(.btn-text, .is-mono),
+:root:not([data-theme="light"]) .btn:is(:disabled, [aria-disabled="true"]):not(.btn-text, .is-mono):hover {
   opacity: 1; background: color-mix(in srgb, var(--btn) 25%, transparent); color: color-mix(in srgb, var(--white) 25%, transparent); box-shadow: none;
 }
 
@@ -89,7 +90,7 @@
    as every disabled button on paper. For a thing that is out rather than a step not yet open (a product card that is
    unavailable, section.css «UNAVAILABLE»). At rest it is its own level, unchanged.
      <button class="btn btn-secondary is-mono" type="button" disabled>Buy</button> */
-.btn.is-mono:disabled { --btn: var(--btn-solid); --btn-hover: var(--btn-solid); --btn-ink: var(--btn-solid-ink); --btn-edge: none; }
+.btn.is-mono:is(:disabled, [aria-disabled="true"]) { --btn: var(--btn-solid); --btn-hover: var(--btn-solid); --btn-ink: var(--btn-solid-ink); --btn-edge: none; }
 
 /* ── SENDING (2026-10-11) ──
    `.is-loading` (and aria-busy="true" for a screen reader): a ring turns before the label, the
