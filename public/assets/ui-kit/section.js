@@ -23,7 +23,9 @@
                   every product's name in its words («A1», «K3», «S1» once the catalogue has it) is set as its lockup
                   (.sec-lockup.is-word), the punctuation after it held on its line. data-lockups="A1 K3" on the block: only
                   those; .no-lockups inside: words stay words (an FAQ's answers). A block drawn again later is done again
-                  (it is watched). KitLockups.swap(el) / .unswap(el) / .watch(el) for a page that turns it on or off.
+                  (it is watched). data-lockups-once on the block (2026-12-10, the A1 landing's own pass moved here): done
+                  once as the page opens, not watched — what a script writes later (an order's summary) keeps its words.
+                  KitLockups.swap(el) / .unswap(el) / .watch(el) for a page that turns it on or off.
 
    Runs itself; devices.js optional (no catalogue → the letters stay).
    ───────────────────────────────────────────────────────────────────────────── */
@@ -259,7 +261,7 @@
       el.__lockups.observe(el, { childList: true, subtree: true, characterData: true });
     }
     function unwatch(el) { if (el && el.__lockups) { el.__lockups.disconnect(); el.__lockups = null; } unswap(el); }
-    [].forEach.call(document.querySelectorAll('.has-lockups'), watch);
+    [].forEach.call(document.querySelectorAll('.has-lockups'), function (el) { if (el.hasAttribute('data-lockups-once')) swap(el); else watch(el); });
     window.KitLockups = { swap: swap, unswap: unswap, watch: watch, unwatch: unwatch };
   })();
   /* ── EVEN ROOM (2026-12-08, from the A1 landing's «THE TEXT SECTIONS SIT IN THE MIDDLE» — Michael 2026-11-25 / 11-27) ── in a block
