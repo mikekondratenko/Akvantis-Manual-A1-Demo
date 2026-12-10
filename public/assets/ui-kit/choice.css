@@ -51,12 +51,11 @@
 .choice:has(> input:checked), .choice.is-on { background: var(--choice-on, var(--choice)); border-color: var(--choice-edge-on); box-shadow: inset 0 0 0 0.8px var(--choice-edge-on); }   /* active is 1.8px: border + .8 inset, nothing moves */
 .choice:not(.is-row) > input { position: absolute; opacity: 0; pointer-events: none; }
 .choice:not(.is-row):has(> input:focus-visible) { outline: var(--focus-ring); outline-offset: var(--focus-offset); }
-.choice:has(> input:disabled), .choice.is-disabled { opacity: .4; pointer-events: none; }
 /* EXPECTED (2026-12-10, Michael: «K3 — очікується»): .choice.is-soon — shown, not taken (its input disabled, or a count row that
-   cannot be counted), dimmed like a disabled one, with .choice-soon — «Expected» — on its own line under the words */
-.choice.is-soon { opacity: .4; pointer-events: none; }
-.choice-soon { display: flex; width: max-content; margin: var(--space-8) auto 0; }   /* the look is the product cards' badge: <span class="choice-soon product-badge"> */
-.choice .choice-soon.product-badge { position: static; }
+   cannot be counted), dimmed as a disabled one, with the product cards' badge on its own line under the words:
+   <span class="choice-soon product-badge">Очікується</span> */
+.choice:has(> input:disabled), .choice.is-disabled, .choice.is-soon { opacity: .4; pointer-events: none; }
+.choice-sub > .choice-soon { display: flex; width: max-content; margin: var(--space-8) auto 0; }   /* its own line under the words */
 
 .choice-name, .choice > b, .choice > span > b { font-size: var(--type-title); line-height: var(--leading-snug); font-weight: var(--weight-semibold); text-wrap: balance; }
 /* The second line a step quieter than the muted ink (2026-10-25): --ink-faint — 4.25:1 on the
@@ -168,8 +167,7 @@
 .choice-mark.is-akvantis > svg { width: 28px; height: 28px; }   /* the AKVANTIS wave in its ring — drawn in the ink, a hair under the carriers' signs so the ring reads at their weight */
 /* A sign or a name in two files, one per theme (2026-10-30: the service marks): <img class="is-dark"> +
    <img class="is-light">, the theme shows its own. */
-.choice img.is-light, [data-theme="light"] .choice img.is-dark { display: none; }
-[data-theme="light"] .choice img.is-light { display: block; }
+:root:not([data-theme="light"]) .choice img.is-light, [data-theme="light"] .choice img.is-dark { display: none; }   /* only hidden, never shown again (2026-12-10): a picture's own display stays its own */
 /* A NAME DRAWN AS A WORDMARK (2026-10-30): <img class="choice-word"> where the <b> would be (the <b> stays,
    .sr-only, for the strip and the bar) — the letters' caps at the caps of the names in the rows beside it. */
 .choice-word { display: block; height: calc(var(--type-title) * .72); width: auto; max-width: 100%; margin-block: calc(var(--type-title) * .14); }
@@ -177,8 +175,8 @@
    <img class="choice-word is-stacked"> beside the one-line one; up to 767 the stacked one is drawn, wider the one-line one. Only hidden
    here, never shown, so the theme's own is-dark / is-light still picks between them. */
 .choice-word.is-stacked { height: calc(var(--type-title) * 1.18); margin-block: 0; }
-@media (min-width: 768px) { :root .choice img.choice-word.is-stacked { display: none; } }   /* :root — over the theme's own .choice img.is-light */
-@media (max-width: 767px) { :root .choice img.choice-word:not(.is-stacked) { display: none; } }
+@media (min-width: 768px) { .choice-word.is-stacked { display: none; } }
+@media (max-width: 767px) { .choice-word:not(.is-stacked) { display: none; } }
 .choice.is-row > .choice-price { margin-left: auto; padding-left: var(--space-16); font-size: var(--type-title); white-space: nowrap; }
 /* A row with a MARK on a phone (2026-10-29, 375 is the reference): the description steps aside — the
    mark, the name and the price are the choice; what the description said is asked for once the row is
