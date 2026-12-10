@@ -95,6 +95,10 @@
     list.addEventListener('click', function (e) { if (e.target.closest('a')) return;   /* a link in the empty note — a call, a messenger */
       var li = e.target.closest('.suggest-opt'); if (li) take([].indexOf.call(opts_(), li)); });
     input.addEventListener('blur', function () { setTimeout(function () { open(false); }, 180); });
+    /* a tap anywhere else closes the list (2026-12-10, 8.36: on an iPhone a tap on the page does not take the focus from the field,
+       so the list stayed open over the next field — the street) */
+    document.addEventListener('pointerdown', function (e) { if (list.hidden || box.contains(e.target)) return;
+      clearTimeout(timer); if (ctl) ctl.abort(); open(false); }, true);
     return { reset: function () { picked = null; items = []; input.value = ''; input.setCustomValidity(''); open(false); } };
   }
 
