@@ -2708,6 +2708,7 @@ body.has-dock .sec-footer, body.has-dock .foot { padding-bottom: calc(var(--numb
   --badge-dot: var(--blue-500); --badge-ink: var(--info);
   background: color-mix(in srgb, var(--badge-dot) 20%, transparent); color: var(--badge-ink);
   font-family: var(--font-primary); font-size: var(--text-12); font-weight: var(--weight-medium); line-height: 1; white-space: nowrap; pointer-events: none; }
+.product-badge[hidden] { display: none; }   /* hidden again once an on-sale finish is chosen (2026-12-10) */
 .product-card > .product-badge { position: absolute; z-index: 3; top: var(--space-24); left: var(--space-24); }   /* in a card: over the picture's corner; anywhere else it stands in the flow */
 .product-badge::before { content: ''; flex: none; width: calc(var(--number-4) + var(--space-2)); height: calc(var(--number-4) + var(--space-2));
   border-radius: 50%; background: var(--badge-dot); }
