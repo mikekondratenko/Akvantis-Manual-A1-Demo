@@ -212,6 +212,18 @@
     addEventListener('scroll', soon, { passive: true }); addEventListener('resize', soon); check();
   };
 
+  /* TYPING ON A PHONE (2026-12-10, Michael: «bottom bar поднимается вместе с клавиатурой и налазит на дроп-лист»): while a field that
+     brings up the keyboard has the focus, the whole row steps down out of the way (body.islands-typing, as body.islands-out) and comes
+     back once no such field has it. A touch screen only; the AI chat's own field is the row's, so it does not count. */
+  (function () {
+    var touch = matchMedia('(hover: none) and (pointer: coarse)'), t = 0;
+    var typed = function (el) { return !!(el && el.matches && el.matches('input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=button]):not([type=submit]):not([type=hidden]), textarea, select, [contenteditable="true"]')
+      && !el.closest('.islands-row, .order-dock, .ai-drop')); };
+    document.addEventListener('focusin', function (e) { if (!touch.matches || !typed(e.target)) return; clearTimeout(t); B().add('islands-typing'); });
+    document.addEventListener('focusout', function (e) { if (!typed(e.target)) return; clearTimeout(t);
+      t = setTimeout(function () { if (!typed(document.activeElement)) B().remove('islands-typing'); }, 150); });
+  })();
+
   var phone = function () {};
   window.KitIslands = { init: init, out: out, phone: function (on) { phone(on); } };
 })();

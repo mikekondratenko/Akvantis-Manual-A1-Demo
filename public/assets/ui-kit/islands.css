@@ -175,7 +175,7 @@ html body.islands-call-closing .order-dock { overflow: hidden; }
    filter, so its own opacity stays free for the cross-fade with the buy bar; the two moves are on every one of its transitions
    (--islands-move) — no timing, empty or with a basket, every width, every time */
 html body { --islands-move: translate 1s var(--ease-emphasized, cubic-bezier(.2, 0, 0, 1)), filter .6s var(--ease-standard, ease); }
-html body.islands-out .order-dock, html body:not(.islands-set) .order-dock { translate: 0 calc(100% + 48px); filter: opacity(0); pointer-events: none; }
+html body:is(.islands-out, .islands-typing) .order-dock, html body:not(.islands-set) .order-dock { translate: 0 calc(100% + 48px); filter: opacity(0); pointer-events: none; }
 /* until the page knows where the row is (body.islands-set, landing.js) the order bar waits out of sight; then it takes its place at
    once, as the row does — in sight, or out with the row on the hero (body.islands-new: one frame without a move) */
 html body.islands-new .order-dock, html body.islands-new:is(.islands-in-form, .islands-basket.has-dock):not(.islands-call-open) .order-dock.is-on { transition: none; }
@@ -228,8 +228,8 @@ body.islands-shade-on .islands-shade-edge { opacity: 1; }
 html body.islands-call-open.islands-basket.has-dock .island-buy > :not(.island-buy-face) { transition: none; opacity: 0; }
 html body.islands-call-closing .islands-row > .island-buy { transition: none; opacity: 0; }
 .islands-row { transition: translate 1s var(--ease-emphasized, cubic-bezier(.2, 0, 0, 1)), opacity .6s var(--ease-standard, ease); }
-html body.islands-out .islands-row { translate: 0 calc(100% + 48px); opacity: 0; pointer-events: none; }
-html body.islands-out .islands-row > * { pointer-events: none; }
+html body:is(.islands-out, .islands-typing) .islands-row { translate: 0 calc(100% + 48px); opacity: 0; pointer-events: none; }
+html body:is(.islands-out, .islands-typing) .islands-row > * { pointer-events: none; }
 @media (max-width: 767px) {
   html body.islands-basket.has-dock:not(.islands-in-form) .order-dock.is-on { gap: var(--space-12, 12px); padding-right: var(--space-12, 12px); }
   html body.islands-basket.has-dock:not(.islands-in-form) .order-dock.is-on :is(.order-dock-pics, .order-dock-x) { display: none; }

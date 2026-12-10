@@ -168,6 +168,12 @@
 /* A NAME DRAWN AS A WORDMARK (2026-10-30): <img class="choice-word"> where the <b> would be (the <b> stays,
    .sr-only, for the strip and the bar) — the letters' caps at the caps of the names in the rows beside it. */
 .choice-word { display: block; height: calc(var(--type-title) * .72); width: auto; max-width: 100%; margin-block: calc(var(--type-title) * .14); }
+/* THE WORDMARK IN TWO LINES ON A PHONE (2026-12-10, Michael: «в сервисных опциях логотип в 2 строки — компактнее в ширину»): a second
+   <img class="choice-word is-stacked"> beside the one-line one; up to 767 the stacked one is drawn, wider the one-line one. Only hidden
+   here, never shown, so the theme's own is-dark / is-light still picks between them. */
+.choice-word.is-stacked { height: calc(var(--type-title) * 1.18); margin-block: 0; }
+@media (min-width: 768px) { :root .choice img.choice-word.is-stacked { display: none; } }   /* :root — over the theme's own .choice img.is-light */
+@media (max-width: 767px) { :root .choice img.choice-word:not(.is-stacked) { display: none; } }
 .choice.is-row > .choice-price { margin-left: auto; padding-left: var(--space-16); font-size: var(--type-title); white-space: nowrap; }
 /* A row with a MARK on a phone (2026-10-29, 375 is the reference): the description steps aside — the
    mark, the name and the price are the choice; what the description said is asked for once the row is

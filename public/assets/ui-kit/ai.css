@@ -235,4 +235,4 @@ html.no-ai .ai-chat-dim { display: none; }
    in its corner (a computer) comes and goes with the bottom row: out with it (body.islands-out, and before the row is set), rising
    with it by the same move — 48 past its height, 1 s, faded in .6 s */
 body > .ai-drop:not(.is-lifted) { transition: transform .55s var(--ease-emphasized, cubic-bezier(.2, 0, 0, 1)), translate 1s var(--ease-emphasized, cubic-bezier(.2, 0, 0, 1)), opacity .6s var(--ease-standard, ease); }
-html body:is(.islands-out, :not(.islands-set)) > .ai-drop:not(.is-open) { translate: 0 calc(56px + 48px); opacity: 0; pointer-events: none; }   /* the row's own way: its 56 and 48 */
+html body:is(.islands-out, .islands-typing, :not(.islands-set)) > .ai-drop:not(.is-open) { translate: 0 calc(56px + 48px); opacity: 0; pointer-events: none; }   /* the row's own way: its 56 and 48 */
