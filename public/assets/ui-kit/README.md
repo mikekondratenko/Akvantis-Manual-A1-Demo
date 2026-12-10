@@ -58,7 +58,7 @@ ui-kit/kit/           →  <project>/public/assets/ui-kit/
 ├── segmented.css the segmented tabs (Kit.segmented) — kit.css @imports it; a page links it alone
 ├── calendar.css the date picker's popover (.cal) — the look of kit.css «CALENDAR», for a page without kit.css (2026-11-22)
 ├── calendar.js  the date picker on its own: input[data-calendar], DD.MM.YYYY, typeable; window.KitCalendar (parse, iso, bind) (2026-11-22)
-├── calc.css     the benefit calculator, A1 against bottles: people at home and bottles a month (two kit sliders) → a period → the bottles drawn, both prices, the difference on a tinted plate; folded as an infographic (2026-12-10)
+├── calc.css     the benefit calculator, A1 against bottles: one kit slider (bottles a month, their icons over it, people as a hint) → over 5 years the saving or the loss on a tinted plate, the payback or the threshold, both prices, the order button; the bottle's price calibrated by its own slider; folded as an infographic (2026-12-10)
 ├── calc.js      its behaviour: numbers from data-*, words (and their plural forms, data-plural) from the markup; window.KitCalc.init; event kit-calc
 ├── range.css    the slider (.range — track, fill, a native input over them), moved out of kit.css so a page can link it; kit.css @imports it; Kit.range() builds it in a tool (2026-12-10)
 ├── progress.css the progress plate (Kit.progress) — Figma Progress Bar; kit.css @imports it
