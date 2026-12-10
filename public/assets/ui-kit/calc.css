@@ -1,0 +1,70 @@
+/* ─────────────────────────────────────────────────────────────────────────────
+   CALC — what a device saves against bottled water (2026-12-10, Michael 13:16 — the A1 landing's
+   «калькулятор выгоды», backlog 8.12 / 6.2). The behaviour: calc.js. Requires tokens.css, page.css
+   (.plate), field.css (.stepper), type.css.
+
+   One question, three answers: how many bottles a month (− n + and a slider under it, no field to type
+   in, so no keyboard opens on a phone), and the difference over 1, 3 and 5 years — in the page's money,
+   and under it in the second (.price-alt, as every price on the page).
+
+   <div class="plate calc" data-device="495" data-yearly="127.5" data-bottle-alt="52" data-rate="48"
+        data-value="8" data-min="1" data-max="40">
+     <div class="calc-in">
+       <p class="calc-label" id="calcL">Bottles a month</p>
+       <div class="stepper calc-step">
+         <button class="stepper-btn" type="button" data-calc-step="-1" aria-label="Less"><i data-icon="minus"></i></button>
+         <span class="calc-n t-title">8</span>
+         <button class="stepper-btn" type="button" data-calc-step="1" aria-label="More"><i data-icon="plus"></i></button>
+       </div>
+       <input class="calc-range" type="range" aria-labelledby="calcL">
+     </div>
+     <div class="calc-res">
+       <p class="calc-cap">The difference with A1</p>
+       <dl class="calc-out">
+         <div class="calc-row" data-years="1"><dt>In 1 year</dt><dd class="calc-v"></dd></div> … 3 … 5
+       </dl>
+     </div>
+     <p class="calc-note">How it is counted: …</p>
+   </div>
+
+   ── A PHONE FIRST ──
+   One column: the question, the counter, the slider, the three rows. From 768 the question on the left,
+   the answers on the right. The slider takes a sideways drag and leaves an upward one to the page
+   (touch-action: pan-y). Every row is two lines at all times and the figures are tabular, so a step
+   changes no height and moves nothing on the page.
+
+   ── A MINUS IS QUIET ──
+   Fewer bottles than the device's own running cost: the row is .is-minus — the figure with a minus, in
+   the muted ink, never red. Words around it are the page's.
+   ───────────────────────────────────────────────────────────────────────────── */
+.calc { display: grid; gap: var(--space-24); padding: var(--space-24); color: var(--ink); }
+.calc-in, .calc-res { display: grid; gap: var(--space-16); align-content: start; min-width: 0; }
+.calc-label { margin: 0; font-size: var(--type-title); font-weight: var(--weight-medium); }
+.calc-step { width: var(--number-144); }
+.calc-step > .calc-n { order: 2; flex: 1; text-align: center; font-variant-numeric: tabular-nums; }
+
+/* THE SLIDER — a thin line, filled up to the thumb (--calc-p, set by calc.js). */
+.calc-range { -webkit-appearance: none; appearance: none; display: block; width: 100%; height: var(--number-40); margin: 0;
+  background: none; cursor: pointer; touch-action: pan-y; --calc-p: 0%; }
+.calc-range::-webkit-slider-runnable-track { height: 4px; border-radius: 2px; background: linear-gradient(to right, var(--ink) var(--calc-p), var(--rule) var(--calc-p)); }
+.calc-range::-moz-range-track { height: 4px; border-radius: 2px; background: linear-gradient(to right, var(--ink) var(--calc-p), var(--rule) var(--calc-p)); }
+.calc-range::-webkit-slider-thumb { -webkit-appearance: none; width: 24px; height: 24px; margin-top: -10px; border: 0; border-radius: 50%; background: var(--ink); }
+.calc-range::-moz-range-thumb { width: 24px; height: 24px; border: 0; border-radius: 50%; background: var(--ink); }
+
+/* THE ANSWERS */
+.calc-cap { margin: 0; font-size: var(--type-small); color: var(--ink-muted); }
+.calc-out { display: grid; margin: 0; }
+.calc-row { display: flex; justify-content: space-between; align-items: start; gap: var(--space-16); padding: var(--space-12) 0;
+  border-top: var(--hairline) solid var(--rule-soft); }
+.calc-row:first-child { padding-top: 0; border-top: 0; }
+.calc-row > dt { font-size: var(--type-body); }
+.calc-v { display: grid; justify-items: end; margin: 0; text-align: right; font-size: var(--type-title); font-weight: var(--weight-medium);
+  font-variant-numeric: tabular-nums; white-space: nowrap; }
+.calc-v > .price-alt { display: block; margin: var(--space-2) 0 0; color: var(--ink-muted); font-weight: var(--weight-regular); }
+.calc-row.is-minus .calc-v > :first-child { color: var(--ink-muted); }
+.calc-note { margin: 0; font-size: var(--type-caption); color: var(--ink-muted); }
+
+@media (min-width: 768px) {
+  .calc { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: var(--space-48); padding: var(--space-32); }
+  .calc-note { grid-column: 1 / -1; }
+}
