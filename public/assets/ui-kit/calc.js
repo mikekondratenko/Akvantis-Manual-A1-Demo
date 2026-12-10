@@ -8,13 +8,18 @@
      data-bottle       one bottle, same money — or
      data-bottle-alt   one bottle in the second money (грн), turned into the first through data-rate
      data-rate         first → second money; none (or not a number yet) → one price only
-     data-value / data-min / data-max   the bottles a month: start, ends (8, 1, 40)
+     data-value / data-min / data-max   the people at home: start, ends (4, 1, 8)
+     data-per-person   bottles a person a month: 2 (the team's table: 8 for a family of 4)
      data-money        the figure's pattern, {n} the number: «€{n}» (default) — «{n} €» on a German page
      data-money-alt    the second figure's: «{n} грн» (default)
-   The slider sets the number; the word after it takes its form from [data-plural] («|» between the forms:
-   one|other, or one|few|many). The period: the pressed .chip [data-days] (a month is 365 / 12 days).
-     bottles  = a month's × days / (365 / 12)             cost = bottles × bottle
+   The slider sets the people; every word after a number takes its form from its [data-plural] («|» between
+   the forms: one|other, or one|few|many). Under it, what they drink: «≈ 8 bottles a month» (.calc-rate).
+   The period: the pressed .chip [data-days] (a month is 365 / 12 days); its [data-say] («For a year») heads
+   the figures (.calc-when), so the period is said where the money is.
+     bottles  = people × per person × days / (365 / 12)   cost = bottles × bottle
      A1       = (device / life + yearly) × days / 365
+   Under the period, the two sides — the bottles with delivery and A1 with its cartridges, each its price — and
+   the line that says which is cheaper and by how much (no sign: the words say it, the colour shows it).
    The bottles are drawn one icon a bottle in .calc-jugs: the largest icon (24 → 6 px) at which they fit its
    box, stacked from the foot; past what fits at 6, «+N».
    Runs on every .calc once the page is parsed; KitCalc.init(el) for one added later.
@@ -40,14 +45,17 @@
     var rate = parseFloat(d.rate); if (!(rate > 0)) rate = 0;
     var bottle = d.bottle != null ? parseFloat(d.bottle) : (rate && d.bottleAlt != null ? parseFloat(d.bottleAlt) / rate : 0);
     var device = parseFloat(d.device) || 0, life = parseFloat(d.life) || 5, yearly = parseFloat(d.yearly) || 0;
-    var min = +d.min || 1, max = +d.max || 40;
+    var min = +d.min || 1, max = +d.max || 8, per = parseFloat(d.perPerson) || 2;
     var tpl = d.money || '€{n}', tplAlt = d.moneyAlt || '{n} грн';
-    var range = q('.calc-range'), out = q('.calc-n'), word = q('.calc-label [data-plural]');
-    var forms = word ? word.getAttribute('data-plural').split('|') : null;
+    var range = q('.calc-range'), out = q('.calc-label .calc-n'), word = q('.calc-label [data-plural]');
+    var rateN = q('.calc-rate .calc-n'), rateW = q('.calc-rate [data-plural]'), when = q('.calc-when-t');
+    var cntN = q('.calc-count .calc-n'), cntW = q('.calc-count [data-plural]');
+    var forms = function (el) { return el ? el.getAttribute('data-plural').split('|') : null; };
+    var fWord = forms(word), fRate = forms(rateW), fCnt = forms(cntW);
     var chips = [].slice.call(root.querySelectorAll('.calc-period [data-days]'));
-    var count = q('.calc-count'), box = q('.calc-jugs');
+    var box = q('.calc-jugs');
     var sideB = q('.calc-side.is-bottles .calc-v'), sideA = q('.calc-side.is-device .calc-v'), big = q('.calc-sum .calc-v');
-    var n = Math.max(min, Math.min(max, +d.value || 8));
+    var n = Math.max(min, Math.min(max, +d.value || 4));
     var on = chips.filter(function (c) { return c.getAttribute('aria-pressed') === 'true'; })[0] || chips[chips.length - 1];
     var days = on ? +on.dataset.days : 365;
     var jugs = 0;
@@ -78,17 +86,22 @@
     }
     function show() {
       if (out) out.textContent = n;
-      if (word && forms) word.textContent = form(forms, n);
+      if (fWord) word.textContent = form(fWord, n);
+      var month = n * per;
+      if (rateN) rateN.textContent = nf(month);
+      if (fRate) rateW.textContent = form(fRate, month);
       if (range) { range.value = n; range.setAttribute('aria-valuetext', n + (word ? ' ' + word.textContent : ''));
         range.style.setProperty('--calc-p', ((n - min) / (max - min) * 100) + '%'); }
-      chips.forEach(function (c) { c.setAttribute('aria-pressed', String(+c.dataset.days === days)); });
+      chips.forEach(function (c) { var o = +c.dataset.days === days; c.setAttribute('aria-pressed', String(o)); if (o && when && c.getAttribute('data-say')) when.textContent = c.getAttribute('data-say'); });
 
-      var b = n * days / MONTH, cost = b * bottle, dev = (device / life + yearly) * days / 365, diff = cost - dev;
+      var b = month * days / MONTH, cost = b * bottle, dev = (device / life + yearly) * days / 365, diff = cost - dev;
       jugs = Math.max(1, Math.round(b));
-      if (count) count.textContent = '× ' + nf(b);
+      var whole = Math.max(1, Math.round(b));   /* bottles are whole: «≈ 2», never «1,8» — and the word agrees with it */
+      if (cntN) cntN.textContent = (Math.abs(b - whole) > .05 ? '≈ ' : '') + fmt0.format(whole);
+      if (fCnt) cntW.textContent = form(fCnt, whole);
       price(sideB, cost); price(sideA, dev);
       root.classList.toggle('is-minus', Math.round(diff) < 0);
-      price(big, diff, true);
+      price(big, diff);
       draw();
       root.dispatchEvent(new CustomEvent('kit-calc', { bubbles: true, detail: { n: n, days: days, bottles: b, cost: cost, device: dev, diff: diff } }));
     }
