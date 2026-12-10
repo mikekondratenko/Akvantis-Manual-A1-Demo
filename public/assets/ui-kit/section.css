@@ -1390,6 +1390,7 @@ button.panel-title[aria-expanded="true"] .sec-faq-sign { transform: rotate(45deg
 @media (max-width: 767px) {
   .sec-callout > .callout.is-divided.is-words { grid-auto-flow: row; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 0; padding: var(--space-32) 0 var(--space-16); }
   .sec-callout > .callout.is-divided.is-words:has(> .num-item:nth-child(3)) { grid-template-columns: repeat(3, minmax(0, 1fr)); }   /* three in one row; from four, two a row (FOUR OR SIX) */
+  .sec-callout > .callout.is-divided.is-words:not(:has(> .num-item:nth-child(2))) { grid-template-columns: minmax(0, 1fr); }   /* one alone: the whole width (the calculator folded, 2026-12-10) */
   .callout.is-divided.is-words .num-item { padding-inline: var(--space-12); }
   .callout.is-divided.is-words .num-item + .num-item { padding-top: 0; box-shadow: inset var(--hairline) 0 0 var(--white-22); }
   .callout.is-drawing.is-divided.is-words .num-item + .num-item::before { width: var(--hairline); height: 100%; transform: scaleY(0); transform-origin: top; }
@@ -1404,7 +1405,14 @@ button.panel-title[aria-expanded="true"] .sec-faq-sign { transform: rotate(45deg
 .callout-more > .callout-more-btn:hover { color: var(--ink); }
 /* a round button with no plate, open or shut, under the cursor too (2026-12-07, Michael 19:54: «вместо круга — овал на ховере»;
    the panel title's own hover plate and open corners are not its) */
-.callout-more > button.panel-title.callout-more-btn:is(:hover, [aria-expanded]) { background: none; border-radius: 50%; }
+.callout-more > button.panel-title.callout-more-btn:not(.has-label):is(:hover, [aria-expanded]) { background: none; border-radius: 50%; }
+/* WITH WORDS (2026-12-10, Michael 13:55 — the calculator folded as an infographic): `.has-label` — «Open the calculator» beside the
+   chevron, in ink; open, «Close». The words are the page's: <span class="is-shut">…</span><span class="is-open">…</span> before the chevron. */
+.callout-more > .callout-more-btn.has-label { display: inline-flex; gap: var(--space-8); width: auto; padding: 0 var(--space-16) 0 var(--space-24);
+  border-radius: var(--radius-full); font-size: var(--type-body); font-weight: var(--weight-medium); color: var(--ink); }
+.callout-more > button.panel-title.callout-more-btn.has-label:is(:hover, [aria-expanded]) { background: none; border-radius: var(--radius-full); }
+.callout-more-btn.has-label .callout-more-chev { margin-top: 0; }
+.callout-more-btn.has-label[aria-expanded="false"] > .is-open, .callout-more-btn.has-label[aria-expanded="true"] > .is-shut { display: none; }
 .callout-more-chev { position: static; inset: auto; width: 24px; height: 24px; margin-top: -11px; fill: none; stroke: currentColor; stroke-width: 1.6;
   stroke-linecap: round; stroke-linejoin: round; transition: rotate var(--duration-base) var(--ease-out, ease); }
 .callout-more-btn[aria-expanded="true"] .callout-more-chev { rotate: 180deg; }

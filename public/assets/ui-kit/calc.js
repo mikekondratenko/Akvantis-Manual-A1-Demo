@@ -11,22 +11,27 @@
      data-value / data-min / data-max   the bottles a month: start, ends (8, 1, 40)
      data-money        the figure's pattern, {n} the number: «€{n}» (default) — «{n} €» on a German page
      data-money-alt    the second figure's: «{n} грн» (default)
-   The period: the pressed .chip [data-days] (a month is 365 / 12 days).
+   The slider sets the number; the word after it takes its form from [data-plural] («|» between the forms:
+   one|other, or one|few|many). The period: the pressed .chip [data-days] (a month is 365 / 12 days).
      bottles  = a month's × days / (365 / 12)             cost = bottles × bottle
      A1       = (device / life + yearly) × days / 365
+   The bottles are drawn one icon a bottle in .calc-jugs: the largest icon (24 → 6 px) at which they fit its
+   box, stacked from the foot; past what fits at 6, «+N».
    Runs on every .calc once the page is parsed; KitCalc.init(el) for one added later.
    Event: 'kit-calc' on .calc after each change, detail { n, days, bottles, cost, device, diff }.
    ───────────────────────────────────────────────────────────────────────────── */
 (function () {
   'use strict';
-  var SLOTS = 48, MONTH = 365 / 12;
+  var MONTH = 365 / 12;
   var lang = document.documentElement.lang || 'en';
   var fmt0 = new Intl.NumberFormat(lang, { maximumFractionDigits: 0 }), fmt1 = new Intl.NumberFormat(lang, { maximumFractionDigits: 1 });
+  var rules = window.Intl && Intl.PluralRules ? new Intl.PluralRules(lang) : null;
   var nf = function (v) { v = Math.abs(v); return (v < 10 ? fmt1 : fmt0).format(v); };
   var money = function (tpl, v) { return tpl.replace('{n}', nf(v)); };
-  var still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var jug = function () {
-    return window.KitIcons ? KitIcons.svg('water-jug', { size: 24 }) : '<i data-icon="water-jug" data-size="24"></i>';
+  var form = function (forms, n) {
+    var c = rules ? rules.select(n) : (n === 1 ? 'one' : 'other');
+    if (forms.length > 2) return forms[{ one: 0, few: 1 }[c] != null ? { one: 0, few: 1 }[c] : 2];
+    return forms[c === 'one' ? 0 : forms.length - 1];
   };
 
   function init(root) {
@@ -37,56 +42,62 @@
     var device = parseFloat(d.device) || 0, life = parseFloat(d.life) || 5, yearly = parseFloat(d.yearly) || 0;
     var min = +d.min || 1, max = +d.max || 40;
     var tpl = d.money || '€{n}', tplAlt = d.moneyAlt || '{n} грн';
-    var range = q('.calc-range'), out = q('.calc-n');
-    var less = q('[data-calc-step="-1"]'), more = q('[data-calc-step="1"]');
+    var range = q('.calc-range'), out = q('.calc-n'), word = q('.calc-label [data-plural]');
+    var forms = word ? word.getAttribute('data-plural').split('|') : null;
     var chips = [].slice.call(root.querySelectorAll('.calc-period [data-days]'));
-    var box = q('.calc-jugs'), unit = q('.calc-unit'), unitN = q('.calc-unit-n'), count = q('.calc-count');
-    var sideB = q('.calc-side.is-bottles'), sideA = q('.calc-side.is-device'), big = q('.calc-sum .calc-v');
+    var count = q('.calc-count'), box = q('.calc-jugs');
+    var sideB = q('.calc-side.is-bottles .calc-v'), sideA = q('.calc-side.is-device .calc-v'), big = q('.calc-sum .calc-v');
     var n = Math.max(min, Math.min(max, +d.value || 8));
     var on = chips.filter(function (c) { return c.getAttribute('aria-pressed') === 'true'; })[0] || chips[chips.length - 1];
     var days = on ? +on.dataset.days : 365;
-    var lit = -1;
+    var jugs = 0;
     if (range) { range.min = min; range.max = max; range.step = 1; range.value = n; }
-    var slots = [];
-    if (box) { var h = ''; for (var i = 0; i < SLOTS; i++) h += jug(); box.innerHTML = h; slots = [].slice.call(box.children); }
+    var rows, tail, more;
+    if (box) {
+      box.innerHTML = '<span></span><span></span><span class="calc-more" hidden></span>';
+      rows = box.children[0]; tail = box.children[1]; more = box.children[2];
+    }
 
-    var price = function (el, v) {
-      if (el) el.innerHTML = '<span>' + money(tpl, v) + '</span>' + (rate ? '<span class="price-alt">' + money(tplAlt, v * rate) + '</span>' : '');
+    var price = function (el, v, sign) {
+      if (!el) return;
+      var s = sign ? (Math.round(v) < 0 ? '−' : '+') : '';
+      el.innerHTML = '<span>' + s + money(tpl, v) + '</span>' + (rate ? '<span class="price-alt">' + s + money(tplAlt, v * rate) + '</span>' : '');
     };
+    function draw() {   /* one icon a bottle: the largest that fits the box, stacked from its foot */
+      if (!box) return;
+      var W = box.clientWidth, H = box.clientHeight; if (!W || !H) return;
+      var s = 24, cols, cap;
+      for (; s > 6; s--) { cols = Math.floor(W / s); if (cols * Math.floor(H / s) >= jugs) break; }
+      cols = Math.floor(W / s); cap = cols * Math.floor(H / s);
+      var shown = Math.min(jugs, cap), full = Math.floor(shown / cols), rest = shown % cols;
+      box.style.setProperty('--calc-s', s + 'px');
+      box.classList.toggle('is-dense', s < 12);
+      rows.style.cssText = 'top:' + (H - full * s) + 'px;width:' + cols * s + 'px;height:' + full * s + 'px';
+      tail.style.cssText = 'top:' + (H - (full + 1) * s) + 'px;width:' + rest * s + 'px;height:' + (rest ? s : 0) + 'px';
+      more.hidden = jugs <= cap; if (jugs > cap) more.textContent = '+' + fmt0.format(jugs - cap);
+    }
     function show() {
       if (out) out.textContent = n;
-      if (range) { range.value = n; range.setAttribute('aria-valuetext', String(n));
+      if (word && forms) word.textContent = form(forms, n);
+      if (range) { range.value = n; range.setAttribute('aria-valuetext', n + (word ? ' ' + word.textContent : ''));
         range.style.setProperty('--calc-p', ((n - min) / (max - min) * 100) + '%'); }
-      if (less) less.disabled = n <= min;
-      if (more) more.disabled = n >= max;
       chips.forEach(function (c) { c.setAttribute('aria-pressed', String(+c.dataset.days === days)); });
 
       var b = n * days / MONTH, cost = b * bottle, dev = (device / life + yearly) * days / 365, diff = cost - dev;
-      var per = [1, 2, 5, 10, 20, 50, 100].filter(function (u) { return b / u <= SLOTS; })[0] || 100;
-      var k = Math.min(SLOTS, Math.max(b > 0 ? 1 : 0, Math.round(b / per)));
+      jugs = Math.max(1, Math.round(b));
       if (count) count.textContent = '× ' + nf(b);
-      if (unit) unit.classList.toggle('is-off', per === 1);
-      if (unitN) unitN.textContent = per;
-      slots.forEach(function (s, i) {
-        s.classList.toggle('is-on', i < k);
-        s.classList.toggle('is-new', !still && lit >= 0 && i >= lit && i < k);
-      });
-      lit = k;
-      var top = Math.max(cost, dev) || 1;
-      if (sideB) { price(sideB.querySelector('.calc-v'), cost); sideB.style.setProperty('--calc-w', (cost / top).toFixed(3)); }
-      if (sideA) { price(sideA.querySelector('.calc-v'), dev); sideA.style.setProperty('--calc-w', (dev / top).toFixed(3)); }
+      price(sideB, cost); price(sideA, dev);
       root.classList.toggle('is-minus', Math.round(diff) < 0);
-      price(big, diff);
+      price(big, diff, true);
+      draw();
       root.dispatchEvent(new CustomEvent('kit-calc', { bubbles: true, detail: { n: n, days: days, bottles: b, cost: cost, device: dev, diff: diff } }));
     }
-    function set(v) { v = Math.max(min, Math.min(max, v)); if (v === n) return; n = v; show(); }
 
-    if (range) range.addEventListener('input', function () { set(+range.value); });
+    if (range) range.addEventListener('input', function () { var v = +range.value; if (v !== n) { n = v; show(); } });
     root.addEventListener('click', function (e) {
-      var s = e.target.closest('[data-calc-step]'); if (s && root.contains(s)) { set(n + (+s.dataset.calcStep)); return; }
       var c = e.target.closest('.calc-period [data-days]'); if (c && root.contains(c) && +c.dataset.days !== days) { days = +c.dataset.days; show(); }
     });
-    box && box.addEventListener('animationend', function (e) { e.target.classList && e.target.classList.remove('is-new'); });
+    if (box && window.ResizeObserver) new ResizeObserver(draw).observe(box);
     show();
   }
 

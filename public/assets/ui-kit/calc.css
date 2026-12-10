@@ -1,69 +1,59 @@
 /* ─────────────────────────────────────────────────────────────────────────────
    CALC — what A1 saves against bottled water (2026-12-10, Michael — the A1 landing's «калькулятор
-   выгоды», backlog 8.12 / 6.2; redrawn 13:39: icons, compact, any period, more to see).
-   The behaviour: calc.js. Requires tokens.css, page.css (.plate), field.css (.stepper), chips.css
-   (.chips / .chip, the periods), type.css; icons.js (the bottles).
+   выгоды», backlog 8.12 / 6.2; redrawn 13:39 and 13:54: one screen, a slider only, large figures,
+   one icon one bottle, the difference in colour).
+   The behaviour: calc.js. Requires tokens.css, page.css (.plate), chips.css (.chips / .chip), type.css.
 
-   One question — how many bottles a month (− n +, a slider under it; nothing to type, so no keyboard
-   on a phone) — and one period, picked from the chips (a week … 5 years). Then:
-     the bottles of that period, as bottles: a box of 48 (12 × 4 on a phone, 24 × 2 from 768); one lit
-       per bottle, the rest faint — past 48 an icon stands for 2, 5, 10, 20, 50 or 100, the least that
-       fits, and the line under the box says so
-     what they cost, and what A1 costs over the same time (its price spread over its warranty, plus
-       the cartridges), each a bar against the larger
-     the difference: «you save» or «A1 costs more», large, two prices
-   The box, the bars and the lines keep their size at every number and period: nothing on the page moves.
+   Top to bottom:
+     «8 bottles a month» — the figure large, in the question itself; the slider under it sets it
+     the period: chips, a week … 5 years
+     two sides, side by side at every width: the bottles and A1 — what each costs over the period, large
+     the bottles of the period, drawn: one icon is one bottle, always. The icons shrink to fit a box of
+       a set height (24 → 6 px); what still does not fit is «+N» in its corner
+     the difference: «you save» in the accent, «A1 costs more» in the danger red — large, with its sign
+   Nothing changes height with the number or the period: nothing on the page moves.
 
    Markup (every word is the page's; numbers only on .calc — calc.js):
-   <section class="sec sec-calc">
-     <header class="sec-head"><h2 class="t-h1">A1 or bottles</h2></header>
-     <div class="plate calc" data-device="495" data-yearly="127.5" data-life="5" data-bottle-alt="52" data-rate="48" data-value="8">
-       <div class="calc-q">
-         <p class="calc-label" id="calcL">How many bottles a month?</p>
-         <div class="stepper calc-step">… [data-calc-step="-1"] <span class="calc-n">8</span> [data-calc-step="1"] …</div>
-       </div>
+     <div class="calc" data-device="495" data-yearly="127.5" data-life="5" data-bottle-alt="52" data-rate="48" data-value="8">
+       <p class="calc-label" id="calcL"><b class="calc-n">8</b> <span data-plural="bottle a month|bottles a month">bottles a month</span></p>
        <input class="calc-range" type="range" aria-labelledby="calcL">
        <div class="chips edge-fade calc-period" role="group" aria-label="Period">
          <button class="chip" type="button" data-days="7" aria-pressed="false">Week</button> … data-days="365" aria-pressed="true" …
        </div>
-       <div class="calc-side is-bottles">
-         <p class="calc-head"><i data-icon="water-jug"></i><span>Bottles</span> <span class="calc-count">× 96</span><span class="calc-v"></span></p>
-         <div class="calc-jugs" aria-hidden="true"></div>
-         <p class="calc-unit">1 icon = <b class="calc-unit-n">10</b> bottles</p>
-         <span class="calc-bar"></span>
+       <div class="calc-sides">
+         <div class="calc-side is-bottles"><p class="calc-head"><i data-icon="water-jug"></i>Bottles <span class="calc-count"></span></p><p class="calc-v"></p></div>
+         <div class="calc-side is-device"><p class="calc-head"><i data-icon="a1-vertical"></i>A1</p><p class="calc-v"></p></div>
        </div>
-       <div class="calc-side is-device">
-         <p class="calc-head"><i data-icon="a1-vertical"></i><span>A1</span><span class="calc-v"></span></p>
-         <p class="calc-cap">Cartridges and A1 over its 5-year warranty</p>
-         <span class="calc-bar"></span>
-       </div>
+       <div class="calc-jugs" aria-hidden="true"></div>
        <div class="calc-sum" aria-live="polite">
          <p class="calc-say"><span class="is-plus">You save</span><span class="is-minus">A1 costs more</span></p>
          <p class="calc-v is-big"></p>
        </div>
        <p class="calc-note">…how it is counted…</p>
      </div>
-   </section>
+   data-plural: the word's forms, «|» between them — one|other, or one|few|many where the language has
+   three (uk); calc.js picks the form for the number (Intl.PluralRules).
 
-   ── THE WIDTH ──
-   .sec-calc: the tech cards' and the infographic's column — 8 of 12 from 1024, 10 on a small
-   laptop, 12 of 24 on a large screen; the whole width below 1024.
+   ── WHERE IT LIVES (13:55) ──
+   Folded, it is an infographic: a .sec-callout frame with one figure in words (the question) and the fold's
+   button with its words (section.css «.callout-more-btn.has-label» — «Open the calculator»). Open, .calc takes
+   the figure's place in the frame, on the page's own ground — no plate, no grey.
+     <section class="sec sec-callout is-center"><ul class="num-grid callout is-divided is-words" data-draw>
+       <li class="num-item"><i data-icon="water-jug" class="num-icon"></i><p class="num-value">A1 or bottles?</p><p class="num-text">…</p></li>
+       <li class="callout-more"><button class="panel-title callout-more-btn has-label" … aria-controls="calc-1">
+         <span class="is-shut">Open the calculator</span><span class="is-open">Close</span><i data-icon="chevron-down" class="callout-more-chev"></i></button>
+         <div class="panel-fold" id="calc-1" data-open="false" inert><div class="panel-body"><div class="calc" …>…</div></div></div></li></ul></section>
+   A .plate.calc stands on its own anywhere else.
    ───────────────────────────────────────────────────────────────────────────── */
-.sec-calc > .sec-head { justify-items: center; text-align: center; }
-@media (min-width: 1024px) { .sec-calc > :is(.sec-head, .calc) { grid-column: 3 / span 8; } }
-@media (min-width: 1024px) and (max-width: 1279px), (min-width: 1024px) and (hover: none) and (pointer: coarse) {
-  .sec-calc > :is(.sec-head, .calc) { grid-column: 2 / span 10; } }
-@media (min-width: 1920px) { .sec-calc > :is(.sec-head, .calc) { grid-column: 5 / span 12; } }
+.calc { display: grid; gap: var(--space-24); padding: var(--space-24); color: var(--ink); text-align: start; font-variant-numeric: tabular-nums;
+  --calc-jugs-h: 96px; }
+@media (min-width: 768px) { .calc { padding: var(--space-40); --calc-jugs-h: 72px; } }
+.callout-more .panel-body > .calc { padding: var(--space-16) 0 var(--space-24); }   /* in the frame: the frame's inset is its own */
 
-.calc { display: grid; gap: var(--space-24); padding: var(--space-24); color: var(--ink); }
-@media (min-width: 768px) { .calc { padding: var(--space-40); } }
-
-/* THE QUESTION */
-.calc-q { display: flex; align-items: center; justify-content: space-between; gap: var(--space-16); }
-.calc-label { margin: 0; font-size: var(--type-title); font-weight: var(--weight-medium); }
-.calc-step { flex: none; width: var(--number-144); }
-.calc-step > .calc-n { order: 2; flex: 1; text-align: center; font-variant-numeric: tabular-nums; }
-.calc-range { -webkit-appearance: none; appearance: none; display: block; width: 100%; height: var(--number-24); margin: calc(var(--space-12) * -1) 0 0;
+/* THE QUESTION — the figure in it, large */
+.calc-label { display: flex; align-items: baseline; gap: var(--space-8); margin: 0; font-size: var(--type-h3); font-weight: var(--weight-medium); }
+.calc-n { font-size: var(--type-display, var(--type-h1)); font-weight: var(--weight-medium); line-height: 1; }
+.calc-range { -webkit-appearance: none; appearance: none; display: block; width: 100%; height: var(--number-24); margin: calc(var(--space-8) * -1) 0 0;
   background: none; cursor: pointer; touch-action: pan-y; --calc-p: 0%; }
 .calc-range::-webkit-slider-runnable-track { height: 4px; border-radius: 2px; background: linear-gradient(to right, var(--ink) var(--calc-p), var(--rule) var(--calc-p)); }
 .calc-range::-moz-range-track { height: 4px; border-radius: 2px; background: linear-gradient(to right, var(--ink) var(--calc-p), var(--rule) var(--calc-p)); }
@@ -72,35 +62,35 @@
 .calc-period { margin: 0 calc(var(--space-24) * -1); padding: 0 var(--space-24); }
 @media (min-width: 768px) { .calc-period { margin: 0; padding: 0; } }
 
-/* THE TWO SIDES */
-.calc-side { display: grid; gap: var(--space-12); padding-top: var(--space-24); border-top: var(--hairline) solid var(--rule-soft); }
+/* THE TWO SIDES — side by side, the figures large */
+.calc-sides { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-16); padding-top: var(--space-24); border-top: var(--hairline) solid var(--rule-soft); }
+.calc-side { display: grid; gap: var(--space-8); align-content: start; min-width: 0; }
 .calc-head { display: flex; align-items: center; gap: var(--space-8); margin: 0; font-size: var(--type-body); font-weight: var(--weight-medium); }
 .calc-head > svg, .calc-head > i { flex: none; width: 24px; height: 24px; }
-.calc-count { color: var(--ink-muted); font-weight: var(--weight-regular); font-variant-numeric: tabular-nums; }
-.calc-head > .calc-v { margin-left: auto; }
-.calc-v { display: grid; justify-items: end; margin: 0; text-align: right; font-size: var(--type-title); font-weight: var(--weight-medium);
-  font-variant-numeric: tabular-nums; white-space: nowrap; }
-.calc-v > .price-alt { display: block; margin: var(--space-2) 0 0; font-size: var(--type-small); color: var(--ink-muted); font-weight: var(--weight-regular); }
-.calc-cap, .calc-unit, .calc-note { margin: 0; font-size: var(--type-small); color: var(--ink-muted); }
-.calc-unit.is-off { visibility: hidden; }   /* its line kept: the box does not move */
+.calc-count { color: var(--ink-muted); font-weight: var(--weight-regular); }
+.calc-v { display: grid; justify-items: start; margin: 0; font-size: var(--type-h1); font-weight: var(--weight-medium); line-height: 1.1; white-space: nowrap; }
+.calc-v > .price-alt { display: block; margin: var(--space-4) 0 0; font-size: var(--type-small); line-height: 1.3; color: var(--ink-muted); font-weight: var(--weight-regular); }
 
-/* The box of bottles: 12 × 4, one icon a bottle; lit or faint, never added or taken away. */
-.calc-jugs { display: grid; grid-template-columns: repeat(12, 1fr); gap: var(--space-8) var(--space-4); justify-items: center; }
-.calc-jugs > * { width: 20px; height: 20px; color: var(--ink); opacity: .14; transition: opacity var(--duration-fast); }
-.calc-jugs > .is-on { opacity: 1; }
-.calc-jugs > .is-new { animation: calc-pop var(--duration-base) var(--ease-standard, ease-out); }
-@keyframes calc-pop { from { transform: translateY(-6px) scale(.6); opacity: 0; } }
-@media (min-width: 768px) { .calc-jugs { grid-template-columns: repeat(24, 1fr); } .calc-jugs > * { width: 24px; height: 24px; } }
+/* THE BOTTLES, DRAWN — one icon one bottle. Two masked strips (the full rows, the last row), sized by calc.js;
+   below 12 px the icon is its silhouette, the lines inside it would only blur. */
+.calc-jugs { position: relative; height: var(--calc-jugs-h); overflow: hidden;
+  --calc-jug: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='9.5' y='2' width='5' height='2.5' rx='.6'/%3E%3Cpath d='M10.5 4.5v1.2c0 .5-.3.9-.7 1.1L7.3 8.1A2.5 2.5 0 0 0 6 10.3v9.2A2.5 2.5 0 0 0 8.5 22h7a2.5 2.5 0 0 0 2.5-2.5v-9.2a2.5 2.5 0 0 0-1.3-2.2l-2.5-1.3c-.4-.2-.7-.6-.7-1.1V4.5'/%3E%3Cpath d='M6 13.5h12M6 17h12'/%3E%3C/svg%3E");
+  --calc-jug-solid: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect x='9.5' y='2' width='5' height='2.5' rx='.6'/%3E%3Cpath d='M10.5 4.5v1.2c0 .5-.3.9-.7 1.1L7.3 8.1A2.5 2.5 0 0 0 6 10.3v9.2A2.5 2.5 0 0 0 8.5 22h7a2.5 2.5 0 0 0 2.5-2.5v-9.2a2.5 2.5 0 0 0-1.3-2.2l-2.5-1.3c-.4-.2-.7-.6-.7-1.1V4.5z'/%3E%3C/svg%3E"); }
+.calc-jugs > span:not(.calc-more) { position: absolute; left: 0; display: block; background: var(--ink);
+  transition: width var(--duration-fast), height var(--duration-fast), top var(--duration-fast);
+  -webkit-mask: var(--calc-jug) 0 0 / var(--calc-s) var(--calc-s) repeat; mask: var(--calc-jug) 0 0 / var(--calc-s) var(--calc-s) repeat; }
+.calc-jugs.is-dense > span:not(.calc-more) { -webkit-mask-image: var(--calc-jug-solid); mask-image: var(--calc-jug-solid); }
+.calc-more { position: absolute; right: 0; bottom: 0; padding: var(--space-2) 0 var(--space-2) var(--space-8); background: var(--page);
+  font-size: var(--type-small); font-weight: var(--weight-medium); }
+.calc-more[hidden] { display: none; }
 
-/* A bar for what each side costs, the larger full. */
-.calc-bar { display: block; height: 8px; border-radius: 4px; background: var(--rule-soft); overflow: hidden; }
-.calc-bar::before { content: ''; display: block; height: 100%; border-radius: inherit; background: var(--ink);
-  transform: scaleX(var(--calc-w, 0)); transform-origin: left; transition: transform var(--duration-slow) var(--ease-standard, ease-out); }
-.calc-side.is-bottles .calc-bar::before { background: var(--ink-muted); }
-
-/* THE DIFFERENCE */
-.calc-sum { display: flex; align-items: end; justify-content: space-between; gap: var(--space-16); padding-top: var(--space-24); border-top: var(--hairline) solid var(--rule); }
-.calc-say { margin: 0; font-size: var(--type-title); font-weight: var(--weight-medium); }
+/* THE DIFFERENCE — its sign in colour: the accent for a saving, red for a loss */
+.calc-sum { display: grid; gap: var(--space-8); padding-top: var(--space-24); border-top: var(--hairline) solid var(--rule); }
+@media (min-width: 768px) { .calc-sum { display: flex; align-items: end; justify-content: space-between; gap: var(--space-16); } }
+.calc-say { margin: 0; font-size: var(--type-h3); font-weight: var(--weight-medium); }
 .calc:not(.is-minus) .calc-say > .is-minus, .calc.is-minus .calc-say > .is-plus { display: none; }
-.calc-v.is-big { font-size: var(--type-h2); line-height: 1.1; }
-.calc.is-minus .calc-v.is-big > :first-child { color: var(--ink-muted); }
+.calc-v.is-big { justify-items: start; font-size: var(--type-display, var(--type-h1)); line-height: 1; color: var(--accent-text); }
+.calc.is-minus .calc-v.is-big { color: var(--danger); }
+.calc-v.is-big > .price-alt { color: inherit; opacity: .8; }
+@media (min-width: 768px) { .calc-v.is-big { justify-items: end; } }
+.calc-note { margin: 0; font-size: var(--type-caption); color: var(--ink-muted); }
