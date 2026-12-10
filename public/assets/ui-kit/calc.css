@@ -1,70 +1,106 @@
 /* ─────────────────────────────────────────────────────────────────────────────
-   CALC — what a device saves against bottled water (2026-12-10, Michael 13:16 — the A1 landing's
-   «калькулятор выгоды», backlog 8.12 / 6.2). The behaviour: calc.js. Requires tokens.css, page.css
-   (.plate), field.css (.stepper), type.css.
+   CALC — what A1 saves against bottled water (2026-12-10, Michael — the A1 landing's «калькулятор
+   выгоды», backlog 8.12 / 6.2; redrawn 13:39: icons, compact, any period, more to see).
+   The behaviour: calc.js. Requires tokens.css, page.css (.plate), field.css (.stepper), chips.css
+   (.chips / .chip, the periods), type.css; icons.js (the bottles).
 
-   One question, three answers: how many bottles a month (− n + and a slider under it, no field to type
-   in, so no keyboard opens on a phone), and the difference over 1, 3 and 5 years — in the page's money,
-   and under it in the second (.price-alt, as every price on the page).
+   One question — how many bottles a month (− n +, a slider under it; nothing to type, so no keyboard
+   on a phone) — and one period, picked from the chips (a week … 5 years). Then:
+     the bottles of that period, as bottles: a box of 48 (12 × 4 on a phone, 24 × 2 from 768); one lit
+       per bottle, the rest faint — past 48 an icon stands for 2, 5, 10, 20, 50 or 100, the least that
+       fits, and the line under the box says so
+     what they cost, and what A1 costs over the same time (its price spread over its warranty, plus
+       the cartridges), each a bar against the larger
+     the difference: «you save» or «A1 costs more», large, two prices
+   The box, the bars and the lines keep their size at every number and period: nothing on the page moves.
 
-   <div class="plate calc" data-device="495" data-yearly="127.5" data-bottle-alt="52" data-rate="48"
-        data-value="8" data-min="1" data-max="40">
-     <div class="calc-in">
-       <p class="calc-label" id="calcL">Bottles a month</p>
-       <div class="stepper calc-step">
-         <button class="stepper-btn" type="button" data-calc-step="-1" aria-label="Less"><i data-icon="minus"></i></button>
-         <span class="calc-n t-title">8</span>
-         <button class="stepper-btn" type="button" data-calc-step="1" aria-label="More"><i data-icon="plus"></i></button>
+   Markup (every word is the page's; numbers only on .calc — calc.js):
+   <section class="sec sec-calc">
+     <header class="sec-head"><h2 class="t-h1">A1 or bottles</h2></header>
+     <div class="plate calc" data-device="495" data-yearly="127.5" data-life="5" data-bottle-alt="52" data-rate="48" data-value="8">
+       <div class="calc-q">
+         <p class="calc-label" id="calcL">How many bottles a month?</p>
+         <div class="stepper calc-step">… [data-calc-step="-1"] <span class="calc-n">8</span> [data-calc-step="1"] …</div>
        </div>
        <input class="calc-range" type="range" aria-labelledby="calcL">
+       <div class="chips edge-fade calc-period" role="group" aria-label="Period">
+         <button class="chip" type="button" data-days="7" aria-pressed="false">Week</button> … data-days="365" aria-pressed="true" …
+       </div>
+       <div class="calc-side is-bottles">
+         <p class="calc-head"><i data-icon="water-jug"></i><span>Bottles</span> <span class="calc-count">× 96</span><span class="calc-v"></span></p>
+         <div class="calc-jugs" aria-hidden="true"></div>
+         <p class="calc-unit">1 icon = <b class="calc-unit-n">10</b> bottles</p>
+         <span class="calc-bar"></span>
+       </div>
+       <div class="calc-side is-device">
+         <p class="calc-head"><i data-icon="a1-vertical"></i><span>A1</span><span class="calc-v"></span></p>
+         <p class="calc-cap">Cartridges and A1 over its 5-year warranty</p>
+         <span class="calc-bar"></span>
+       </div>
+       <div class="calc-sum" aria-live="polite">
+         <p class="calc-say"><span class="is-plus">You save</span><span class="is-minus">A1 costs more</span></p>
+         <p class="calc-v is-big"></p>
+       </div>
+       <p class="calc-note">…how it is counted…</p>
      </div>
-     <div class="calc-res">
-       <p class="calc-cap">The difference with A1</p>
-       <dl class="calc-out">
-         <div class="calc-row" data-years="1"><dt>In 1 year</dt><dd class="calc-v"></dd></div> … 3 … 5
-       </dl>
-     </div>
-     <p class="calc-note">How it is counted: …</p>
-   </div>
+   </section>
 
-   ── A PHONE FIRST ──
-   One column: the question, the counter, the slider, the three rows. From 768 the question on the left,
-   the answers on the right. The slider takes a sideways drag and leaves an upward one to the page
-   (touch-action: pan-y). Every row is two lines at all times and the figures are tabular, so a step
-   changes no height and moves nothing on the page.
-
-   ── A MINUS IS QUIET ──
-   Fewer bottles than the device's own running cost: the row is .is-minus — the figure with a minus, in
-   the muted ink, never red. Words around it are the page's.
+   ── THE WIDTH ──
+   .sec-calc: the tech cards' and the infographic's column — 8 of 12 from 1024, 10 on a small
+   laptop, 12 of 24 on a large screen; the whole width below 1024.
    ───────────────────────────────────────────────────────────────────────────── */
-.calc { display: grid; gap: var(--space-24); padding: var(--space-24); color: var(--ink); }
-.calc-in, .calc-res { display: grid; gap: var(--space-16); align-content: start; min-width: 0; }
-.calc-label { margin: 0; font-size: var(--type-title); font-weight: var(--weight-medium); }
-.calc-step { width: var(--number-144); }
-.calc-step > .calc-n { order: 2; flex: 1; text-align: center; font-variant-numeric: tabular-nums; }
+.sec-calc > .sec-head { justify-items: center; text-align: center; }
+@media (min-width: 1024px) { .sec-calc > :is(.sec-head, .calc) { grid-column: 3 / span 8; } }
+@media (min-width: 1024px) and (max-width: 1279px), (min-width: 1024px) and (hover: none) and (pointer: coarse) {
+  .sec-calc > :is(.sec-head, .calc) { grid-column: 2 / span 10; } }
+@media (min-width: 1920px) { .sec-calc > :is(.sec-head, .calc) { grid-column: 5 / span 12; } }
 
-/* THE SLIDER — a thin line, filled up to the thumb (--calc-p, set by calc.js). */
-.calc-range { -webkit-appearance: none; appearance: none; display: block; width: 100%; height: var(--number-40); margin: 0;
+.calc { display: grid; gap: var(--space-24); padding: var(--space-24); color: var(--ink); }
+@media (min-width: 768px) { .calc { padding: var(--space-40); } }
+
+/* THE QUESTION */
+.calc-q { display: flex; align-items: center; justify-content: space-between; gap: var(--space-16); }
+.calc-label { margin: 0; font-size: var(--type-title); font-weight: var(--weight-medium); }
+.calc-step { flex: none; width: var(--number-144); }
+.calc-step > .calc-n { order: 2; flex: 1; text-align: center; font-variant-numeric: tabular-nums; }
+.calc-range { -webkit-appearance: none; appearance: none; display: block; width: 100%; height: var(--number-24); margin: calc(var(--space-12) * -1) 0 0;
   background: none; cursor: pointer; touch-action: pan-y; --calc-p: 0%; }
 .calc-range::-webkit-slider-runnable-track { height: 4px; border-radius: 2px; background: linear-gradient(to right, var(--ink) var(--calc-p), var(--rule) var(--calc-p)); }
 .calc-range::-moz-range-track { height: 4px; border-radius: 2px; background: linear-gradient(to right, var(--ink) var(--calc-p), var(--rule) var(--calc-p)); }
 .calc-range::-webkit-slider-thumb { -webkit-appearance: none; width: 24px; height: 24px; margin-top: -10px; border: 0; border-radius: 50%; background: var(--ink); }
 .calc-range::-moz-range-thumb { width: 24px; height: 24px; border: 0; border-radius: 50%; background: var(--ink); }
+.calc-period { margin: 0 calc(var(--space-24) * -1); padding: 0 var(--space-24); }
+@media (min-width: 768px) { .calc-period { margin: 0; padding: 0; } }
 
-/* THE ANSWERS */
-.calc-cap { margin: 0; font-size: var(--type-small); color: var(--ink-muted); }
-.calc-out { display: grid; margin: 0; }
-.calc-row { display: flex; justify-content: space-between; align-items: start; gap: var(--space-16); padding: var(--space-12) 0;
-  border-top: var(--hairline) solid var(--rule-soft); }
-.calc-row:first-child { padding-top: 0; border-top: 0; }
-.calc-row > dt { font-size: var(--type-body); }
+/* THE TWO SIDES */
+.calc-side { display: grid; gap: var(--space-12); padding-top: var(--space-24); border-top: var(--hairline) solid var(--rule-soft); }
+.calc-head { display: flex; align-items: center; gap: var(--space-8); margin: 0; font-size: var(--type-body); font-weight: var(--weight-medium); }
+.calc-head > svg, .calc-head > i { flex: none; width: 24px; height: 24px; }
+.calc-count { color: var(--ink-muted); font-weight: var(--weight-regular); font-variant-numeric: tabular-nums; }
+.calc-head > .calc-v { margin-left: auto; }
 .calc-v { display: grid; justify-items: end; margin: 0; text-align: right; font-size: var(--type-title); font-weight: var(--weight-medium);
   font-variant-numeric: tabular-nums; white-space: nowrap; }
-.calc-v > .price-alt { display: block; margin: var(--space-2) 0 0; color: var(--ink-muted); font-weight: var(--weight-regular); }
-.calc-row.is-minus .calc-v > :first-child { color: var(--ink-muted); }
-.calc-note { margin: 0; font-size: var(--type-caption); color: var(--ink-muted); }
+.calc-v > .price-alt { display: block; margin: var(--space-2) 0 0; font-size: var(--type-small); color: var(--ink-muted); font-weight: var(--weight-regular); }
+.calc-cap, .calc-unit, .calc-note { margin: 0; font-size: var(--type-small); color: var(--ink-muted); }
+.calc-unit.is-off { visibility: hidden; }   /* its line kept: the box does not move */
 
-@media (min-width: 768px) {
-  .calc { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: var(--space-48); padding: var(--space-32); }
-  .calc-note { grid-column: 1 / -1; }
-}
+/* The box of bottles: 12 × 4, one icon a bottle; lit or faint, never added or taken away. */
+.calc-jugs { display: grid; grid-template-columns: repeat(12, 1fr); gap: var(--space-8) var(--space-4); justify-items: center; }
+.calc-jugs > * { width: 20px; height: 20px; color: var(--ink); opacity: .14; transition: opacity var(--duration-fast); }
+.calc-jugs > .is-on { opacity: 1; }
+.calc-jugs > .is-new { animation: calc-pop var(--duration-base) var(--ease-standard, ease-out); }
+@keyframes calc-pop { from { transform: translateY(-6px) scale(.6); opacity: 0; } }
+@media (min-width: 768px) { .calc-jugs { grid-template-columns: repeat(24, 1fr); } .calc-jugs > * { width: 24px; height: 24px; } }
+
+/* A bar for what each side costs, the larger full. */
+.calc-bar { display: block; height: 8px; border-radius: 4px; background: var(--rule-soft); overflow: hidden; }
+.calc-bar::before { content: ''; display: block; height: 100%; border-radius: inherit; background: var(--ink);
+  transform: scaleX(var(--calc-w, 0)); transform-origin: left; transition: transform var(--duration-slow) var(--ease-standard, ease-out); }
+.calc-side.is-bottles .calc-bar::before { background: var(--ink-muted); }
+
+/* THE DIFFERENCE */
+.calc-sum { display: flex; align-items: end; justify-content: space-between; gap: var(--space-16); padding-top: var(--space-24); border-top: var(--hairline) solid var(--rule); }
+.calc-say { margin: 0; font-size: var(--type-title); font-weight: var(--weight-medium); }
+.calc:not(.is-minus) .calc-say > .is-minus, .calc.is-minus .calc-say > .is-plus { display: none; }
+.calc-v.is-big { font-size: var(--type-h2); line-height: 1.1; }
+.calc.is-minus .calc-v.is-big > :first-child { color: var(--ink-muted); }
