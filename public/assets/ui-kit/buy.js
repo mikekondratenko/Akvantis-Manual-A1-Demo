@@ -65,5 +65,6 @@
     else if (n < 1) b.focus({ preventScroll: true });
     if (card) card.dispatchEvent(new CustomEvent('kit-buy', { bubbles: true, detail: { code: code, n: n } }));
   });
+  document.addEventListener('kit-unavailable', sync);   /* a card turned unavailable or back (section.js, a finish not on sale) */
   window.KitBuy = { init: function (o) { cfg = o || {}; sync(); }, sync: sync };
 })();
