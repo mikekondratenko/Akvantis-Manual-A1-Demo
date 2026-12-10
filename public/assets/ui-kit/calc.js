@@ -10,7 +10,7 @@
      data-rate         first → second money; none (or not a number yet) → one price only
      data-value / data-min / data-max   the people at home: start, ends (4, 1, 8)
      data-per-person   bottles a person a month: 2 (the team's table: 8 for a family of 4)
-     data-bottles-max  the bottles slider's end: 40
+     data-bottles-max  the bottles slider's end: 30
      data-money        the figure's pattern, {n} the number: «€{n}» (default) — «{n} €» on a German page
      data-money-alt    the second figure's: «{n} грн» (default)
    Two sliders (the kit's .range, range.css; 14:15): the people and the bottles a month, each with its icons over
@@ -49,7 +49,7 @@
     var rate = parseFloat(d.rate); if (!(rate > 0)) rate = 0;
     var bottle = d.bottle != null ? parseFloat(d.bottle) : (rate && d.bottleAlt != null ? parseFloat(d.bottleAlt) / rate : 0);
     var device = parseFloat(d.device) || 0, life = parseFloat(d.life) || 5, yearly = parseFloat(d.yearly) || 0;
-    var min = +d.min || 1, max = +d.max || 8, per = parseFloat(d.perPerson) || 2, bmax = +d.bottlesMax || 40;
+    var min = +d.min || 1, max = +d.max || 8, per = parseFloat(d.perPerson) || 2, bmax = +d.bottlesMax || 30;
     var tpl = d.money || '€{n}', tplAlt = d.moneyAlt || '{n} грн';
     var range = q('[data-calc="people"]'), out = q('.calc-field.is-people .calc-n'), word = q('.calc-field.is-people [data-plural]');
     var brange = q('[data-calc="bottles"]'), rateN = q('.calc-field.is-bottles .calc-n'), rateW = q('.calc-field.is-bottles [data-plural]'), when = q('.calc-when-t');
@@ -68,20 +68,22 @@
     var month = Math.min(bmax, n * per), jugs = 0;
     if (range) { range.min = min; range.max = max; range.step = 1; range.value = n; }
     if (brange) { brange.min = 1; brange.max = bmax; brange.step = 1; brange.value = month; }
-    /* a row of icons over a slider — .calc-icons[data-icon] in its .calc-field: one icon a unit, only as many as the
-       number (14:22: no faint ones); the row keeps the height it needs at the slider's end, so nothing moves */
+    /* a row of icons over a slider — .calc-icons[data-icon] in its .calc-field: one icon a step, each standing over the
+       place the handle takes for it (14:26, Michael: «8 people — the handle stops right under the eighth»); only as many
+       as the number (14:22: no faint ones). One row, its height the icon's: the same gap to the slider in every field.
+       The icon is 24, or less where the steps are closer (the bottles: 30 steps) — as large as its drawing's own width allows. */
     var rows = [].slice.call(root.querySelectorAll('.calc-icons')).map(function (row) {
-      var top = row.closest('.is-bottles') ? bmax : max, name = row.getAttribute('data-icon') || 'user', h = '';
+      var bot = !!row.closest('.is-bottles'), top = bot ? bmax : max, name = row.getAttribute('data-icon') || 'user', h = '';
       for (var i = 0; i < top; i++) h += window.KitIcons ? KitIcons.svg(name, { size: 24 }) : '<i data-icon="' + name + '" data-size="24"></i>';
       row.innerHTML = h;
-      return { row: row, top: top, bottles: !!row.closest('.is-bottles'), kids: [].slice.call(row.children) };
+      return { row: row, top: top, lo: 1, bottles: bot, kids: [].slice.call(row.children) };
     });
-    var hold = function () {
+    var hold = function () {   /* each icon over its handle place: Kit.range's centre arithmetic, 12 in from each end */
       rows.forEach(function (r) {
-        var cs = getComputedStyle(r.row), gap = parseFloat(cs.columnGap) || 0, rg = parseFloat(cs.rowGap) || 0;
-        var size = parseFloat(cs.getPropertyValue('--calc-i')) || 24, per = Math.max(1, Math.floor((r.row.clientWidth + gap) / (size + gap)));
-        var lines = Math.ceil(r.top / per);
-        r.row.style.minHeight = (lines * size + (lines - 1) * rg) + 'px';
+        var W = r.row.clientWidth; if (!W) return;
+        var step = (W - 24) / Math.max(1, r.top - r.lo), size = Math.max(12, Math.min(24, Math.floor((step - 1) / (r.bottles ? .55 : .75))));   /* the drawing is narrower than its box: a jug half of it, a person three quarters */
+        r.row.style.setProperty('--calc-i', size + 'px');
+        r.kids.forEach(function (c, i) { c.style.left = (12 + i * step) + 'px'; });
       });
     };
     /* the kit's fill, measured to the handle's centre — Kit.range's arithmetic (kit.js), for a page without kit.js */
@@ -141,6 +143,7 @@
     if (brange) brange.addEventListener('input', function () { var v = +brange.value; if (v !== month) { month = v; show(); } });
     addEventListener('resize', function () { fill(range); fill(brange); fill(prange); hold(); });
     hold();
+    if (window.ResizeObserver) rows.forEach(function (r) { new ResizeObserver(hold).observe(r.row); });
     if (prange) prange.addEventListener('input', function () { var v = +prange.value; if (v !== at && stops[v]) { at = v; days = +stops[v].dataset.days; show(); } });
     if (box && window.ResizeObserver) new ResizeObserver(draw).observe(box);
     show();

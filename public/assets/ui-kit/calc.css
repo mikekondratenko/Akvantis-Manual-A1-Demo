@@ -39,10 +39,10 @@
        <div class="calc-sides">
          <div class="calc-side is-bottles"><p class="calc-head"><i data-icon="water-jug"></i><span>Bottles with delivery</span></p><p class="calc-v"></p></div>
          <div class="calc-side is-device"><p class="calc-head"><i data-icon="a1-vertical"></i><span>A1 with cartridges</span></p><p class="calc-v"></p></div>
-       </div>
-       <div class="calc-sum" aria-live="polite">
-         <p class="calc-say"><span class="is-plus">You will save</span><span class="is-minus">A1 costs more by</span></p>
-         <p class="calc-v is-big"></p>
+         <div class="calc-sum" aria-live="polite">
+           <p class="calc-say"><span class="is-plus">You will save</span><span class="is-minus">A1 costs more by</span></p>
+           <p class="calc-v is-big"></p>
+         </div>
        </div>
        <p class="calc-note">…how it is counted…</p>
      </div>
@@ -63,18 +63,9 @@
 .calc { display: grid; gap: var(--space-24); padding: var(--space-24); color: var(--ink); text-align: start; font-variant-numeric: tabular-nums;
   --calc-jugs-h: 72px; }
 @media (min-width: 768px) { .calc { padding: var(--space-40); --calc-jugs-h: 64px; } }
-/* COMPACT (14:22): on a phone the gaps a step tighter; from 768 two columns — the three sliders on the left, the two
-   prices and the difference on the right, the note under both */
+/* COMPACT (14:22 / 14:26): one column, the gaps a step tighter on a phone; the result in one row from 768 — the bottles'
+   price, A1's, and the plate with the difference (on a phone the plate under the two) */
 @media (max-width: 767px) { .calc { gap: var(--space-16); } }
-@media (min-width: 768px) {
-  .calc { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: var(--space-48); align-items: start; }
-  .calc > .calc-field.is-people { grid-area: 1 / 1; }
-  .calc > .calc-field.is-bottles { grid-area: 2 / 1; }
-  .calc > .calc-field.is-period { grid-area: 3 / 1; }
-  .calc > .calc-jugs { grid-area: 4 / 1 / 5 / 3; }
-  .calc > .calc-sides { grid-area: 1 / 2; align-self: start; }
-  .calc > .calc-sum { grid-area: 2 / 2 / 4 / 3; align-self: start; }
-  .calc > .calc-note { grid-area: 5 / 1 / 6 / 3; }
 }
 .callout-more .panel-body > .calc { padding: var(--space-16) 0 var(--space-24); }   /* in the frame: the frame's inset is its own */
 
@@ -82,16 +73,17 @@
 .calc-label { display: flex; align-items: baseline; gap: var(--space-8); margin: 0; font-size: var(--type-h3); font-weight: var(--weight-medium); }
 .calc-label > .calc-n { font-weight: inherit; }   /* the number in the words' own size: only money is large (14:10) */
 .calc-field { display: grid; gap: var(--space-8); }
-.calc-field > .range { margin-top: var(--space-4); }
-/* the people and the bottles, drawn: one icon a unit, only as many as the number — no faint ones (14:22); the row's
-   height for the slider's end is held by calc.js, so a row that wraps moves nothing */
-.calc-icons { --calc-i: 24px; display: flex; flex-wrap: wrap; gap: var(--space-4); color: var(--ink); }
-.calc-icons > * { flex: none; width: var(--calc-i); height: var(--calc-i); }
+/* the people and the bottles, drawn: one icon a step, each over the place the handle takes for it (calc.js sets its
+   left and its size); only as many as the number — no faint ones (14:22). One row, the icon's height: label, icons and
+   slider stand the same 8 apart in every field (14:26) */
+.calc-icons { --calc-i: 24px; position: relative; height: var(--calc-i); color: var(--ink); }
+.calc-icons > * { position: absolute; top: 0; width: var(--calc-i); height: var(--calc-i); translate: -50% 0; }
 .calc-icons > :not(.is-on) { display: none; }
-.calc-field.is-bottles .calc-icons { --calc-i: 16px; gap: var(--space-4) var(--space-2); }   /* up to 40: small, in two or three rows */
 
 /* THE TWO SIDES — side by side, the figures large */
-.calc-sides { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-16); }
+.calc-sides { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-16); align-items: start; }
+.calc-sides > .calc-sum { grid-column: 1 / -1; }
+@media (min-width: 768px) { .calc-sides { grid-template-columns: 1fr 1fr 1.2fr; } .calc-sides > .calc-sum { grid-column: auto; } }
 .calc-when { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-4) var(--space-12); margin: 0; font-size: var(--type-h3); font-weight: var(--weight-medium); }
 .calc-stops[hidden] { display: none; }
 .calc-count { font-size: var(--type-body); font-weight: var(--weight-regular); color: var(--ink-muted); white-space: nowrap; }
