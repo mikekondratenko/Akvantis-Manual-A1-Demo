@@ -2778,3 +2778,9 @@ html.sec-measuring .rv-card { transform: none !important; translate: none !impor
 /* .sec-footer.is-plate: the footer on the lightest grey, the cards' rounding, the page's margin round it (12 under it), its hairlines a step lighter */
 .sec.sec-footer.is-plate { margin: var(--space-24) var(--grid-margin) 12px; background: var(--tile); border-radius: var(--sec-card-radius); padding-inline: var(--space-24); --rule: var(--fixed-ink-10); }
 @media (min-width: 768px) { .sec.sec-footer.is-plate { padding-inline: var(--space-48); } }
+
+/* A FOLD IS NO SCROLL ANCHOR (2026-12-10, Michael: «Купить на карточке — резкий сдвиг сайта»): the browser keeps the page in place
+   when something above changes by holding on to an element in view; a folded section (mobile-fold.js) made a wrong one — a Buy that
+   showed a group far below moved the page 40–390 px in Safari and Chrome. The folds are left out of that choice; the rest of the page
+   keeps the browser's own anchoring. */
+.has-mfold { overflow-anchor: none; }

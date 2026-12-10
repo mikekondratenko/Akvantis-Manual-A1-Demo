@@ -187,7 +187,12 @@
       if (nm && s.dataset.nameCounts) { if (nm.dataset.base == null) nm.dataset.base = nm.textContent;
         nm.textContent = !needIn && rows.length ? T(s.dataset.nameCounts) : nm.dataset.base; }
       var card = form.querySelector('.order-basket');
-      if (!rows.length || s.classList.contains('is-locked')) { if (card) card.hidden = true; return; }
+      /* THE PLACE KEPT (2026-12-10, Michael: «нажимаю на карточку — сайт резко фокусируется»): the plate comes, goes or grows above the
+         steps; the step stays where the visitor sees it — the page is moved by the same amount, at once */
+      var was = card && !card.hidden ? card.offsetHeight : 0, r0 = ready && s.getBoundingClientRect(), top0 = r0 && r0.top < innerHeight && r0.bottom > 0 ? r0.top : null;   /* only while the step is on screen: a Buy far above it moves nothing */
+      var keep = function () { if (top0 === null) return; var d = s.getBoundingClientRect().top - top0;
+        if (d && (card ? card.offsetHeight : 0) !== was) window.scrollBy({ top: d, behavior: 'instant' }); };
+      if (!rows.length || s.classList.contains('is-locked')) { if (card) { card.hidden = true; keep(); } return; }
       if (!card) { card = document.createElement('div'); card.className = 'plate order-basket'; s.parentNode.insertBefore(card, s.parentNode.firstElementChild); }
       if (val) val.innerHTML = needIn ? labelHtml(needIn) : '';
       /* the second price (THE SECOND PRICE below): the hryvnia of a € form charged in hryvnia, or the € of a form in another currency */
@@ -201,6 +206,7 @@
         return '<li><span class="order-basket-pic">' + r.pics.map(function (p) { var c = p.cloneNode(true); c.removeAttribute('id'); if (c.tagName === 'IMG') c.alt = ''; return c.outerHTML; }).join('') + '</span>'
           + '<span class="order-basket-name">' + esc(r.name) + (r.n > 1 ? ' <b>× ' + r.n + '</b>' : '') + '</span>' + price(r.p) + '</li>'; }).join('') + '</ul>'
         + (rows.length > 1 ? '<p class="order-basket-total"><span>' + esc(T('Total')) + '</span>' + price(open ? null : sum) + '</p>' : '');
+      keep();
     };
 
     var ready = false;   /* the first pass draws the form as it is — nothing slides in on load */

@@ -16,9 +16,7 @@
 
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
-/* no scroll anchoring (2026-12-10, Michael: «Купить на карточке — резкий сдвиг сайта»): a group shown in a closed fold far below made
-   Safari and Chrome move the page 40–390 px to keep a wrong anchor in place */
-html { -webkit-text-size-adjust: 100%; overflow-anchor: none; }
+html { -webkit-text-size-adjust: 100%; }
 
 body {
   background: var(--page);
