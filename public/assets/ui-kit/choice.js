@@ -32,6 +32,11 @@
        the order form's own Colour step (the A1's, before the bundle) sets every card's A1 at once.
        A counter card may carry a row too (the cartridges: White · Black, data-follows="A1") — its
        picture is the card's [data-device-pic], its label goes on the card, the count stays as it is.
+       data-soon="chrome black" on a row (2026-12-10, Michael: «K1 пока только в нержавейке, остальные — очікується»): those finishes are
+       drawn and can be looked at, but while one is chosen the card is .is-unavailable, as a product card (section.css «UNAVAILABLE»):
+       its picture half quiet, its price faded, the badge «Expected» under its words (a .choice-soon.product-badge, made here), and it
+       cannot be taken (no tap, no stepper — choice.css). As on a product card nothing in the order changes: the row's field and the
+       card's label keep the last finish on sale, a count or a choice already made stays. A finish on sale gives the card back.
 
      TOGGLE (2026-10-29)  every option is taken AND put back: a radio in a label.choice that is
        already chosen, tapped again, is let go — nothing chosen in its group, `change` fires (it
@@ -61,7 +66,7 @@
       if (!v && i.value !== '') i.value = '';
       if (!i.placeholder) i.placeholder = '1';
       i.readOnly = !v; i.tabIndex = v ? 0 : -1;
-      $$(c, '[data-step]').forEach(function (b) { b.disabled = !v || (+b.dataset.step < 0 ? v <= m[0] : v >= m[1]); });
+      $$(c, '[data-step]').forEach(function (b) { b.disabled = c.classList.contains('is-unavailable') || !v || (+b.dataset.step < 0 ? v <= m[0] : v >= m[1]); });
     });
   }
   function set(i, v) { var m = lim(i); i.value = Math.max(m[0], Math.min(m[1], v)); i.dispatchEvent(new Event('input', { bubbles: true })); sync(i.closest('.choice')); }
@@ -69,12 +74,12 @@
     cards(root).forEach(function (c) {
       if (c.__choice) return; c.__choice = true;
       var i = c.querySelector('input[type=number]'); if (!i) return;
-      c.addEventListener('click', function (e) { if (e.target.closest('.stepper') && c.classList.contains('is-on')) return; set(i, +i.value > 0 ? 0 : 1); });
+      c.addEventListener('click', function (e) { if (c.classList.contains('is-unavailable') || e.target.closest('.choice-finish')) return; if (e.target.closest('.stepper') && c.classList.contains('is-on')) return; set(i, +i.value > 0 ? 0 : 1); });
       /* The counter is off at 0, so the card itself takes the keyboard: Enter / Space = a tap. */
       if (!c.hasAttribute('tabindex')) c.setAttribute('tabindex', '0');
       c.setAttribute('role', 'button');
       c.addEventListener('keydown', function (e) {
-        if (e.target !== c || (e.key !== 'Enter' && e.key !== ' ')) return;
+        if (e.target !== c || (e.key !== 'Enter' && e.key !== ' ') || c.classList.contains('is-unavailable')) return;
         e.preventDefault(); set(i, +i.value > 0 ? 0 : 1); });
       $$(c, '[data-step]').forEach(function (b) { b.addEventListener('click', function () { set(i, (+i.value || 0) + +b.dataset.step); }); });
       i.addEventListener('input', function () { sync(c); });
@@ -134,9 +139,21 @@
          its field and leads the rows that follow it */
       var by = row.dataset.by;
       if (single || by) row.classList.add('is-single');
+      var soonList = (row.dataset.soon || '').split(/\s+/).filter(Boolean);
+      var out = function (on) {
+        if (!card || !card.classList.contains('choice')) return;
+        card.classList.toggle('is-unavailable', on);
+        var sub = card.querySelector('.choice-sub'), bd = card.querySelector('.choice-soon');
+        if (!bd && on && sub) { bd = document.createElement('span'); bd.className = 'choice-soon product-badge'; bd.textContent = (window.KitLang && KitLang.t && KitLang.t('Expected')) || 'Expected'; sub.appendChild(bd); }
+        if (bd) bd.hidden = !on;
+        if (card.querySelector('input[type=number]')) sync(card);
+      };
       var pick = function (fid, quiet) {
+        var soon = soonList.indexOf(fid) >= 0; out(soon);
         $$(discs, '.swatch-btn').forEach(function (b) { var on = b.dataset.id === fid; b.classList.toggle('is-active', on); b.setAttribute('aria-checked', on); });
         var label = (cols[fid] || {}).label || fid; name.textContent = label;   /* a finish's name is its own, English on every version (2026-11-03) — not through the page's language */
+        if (soon) { var pic = card && card.querySelector('[data-device-pic="' + d.code + '"]'), f0 = d.imgs && d.imgs[fid];
+          if (pic && f0 && row.dataset.src) pic.src = row.dataset.src.replace('{img}', f0); return; }   /* only looked at: the order keeps its finish */
         if (field) field.value = fid;
         row.__label = single || by ? '' : label;   /* a row set from elsewhere (data-by) says nothing: its step says it */
         if (card) card.dataset.finishLabel = $$(card, '.choice-finish').map(function (r) { return r.__label || ''; }).filter(Boolean).join(' · ');
@@ -150,7 +167,7 @@
         $$(document, '.choice-finish[data-follows="' + d.code + '"]').forEach(function (f) {
           if (!f.__pick) return; var map = {}; try { map = JSON.parse(f.dataset.follow || '{}'); } catch (e) {}
           if (map[fid]) f.__pick(map[fid], true); });
-        if (quiet) return;
+        if (quiet || soon) return;
         var radio = card && card.querySelector('input[type=radio]');
         if (radio && !radio.checked) radio.checked = true;
         (radio || field || row).dispatchEvent(new Event('change', { bubbles: true }));
@@ -167,8 +184,8 @@
       row.__pick = function (fid, quiet) { if (list.indexOf(fid) >= 0) pick(fid, quiet); };
       pick(list.indexOf(row.dataset.default) >= 0 ? row.dataset.default : list[0], true);
       if (by) { var form = row.closest('form') || document;
-        var sync = function () { var r = form.querySelector('input[name="' + by + '"]:checked'); if (r) pick(r.value, true); };
-        form.addEventListener('change', function (e) { if (e.target && e.target.name === by) sync(); }); sync(); }
+        var bySync = function () { var r = form.querySelector('input[name="' + by + '"]:checked'); if (r) pick(r.value, true); };
+        form.addEventListener('change', function (e) { if (e.target && e.target.name === by) bySync(); }); bySync(); }
     });
   }
 

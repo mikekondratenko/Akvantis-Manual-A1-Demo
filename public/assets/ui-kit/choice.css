@@ -56,6 +56,13 @@
    <span class="choice-soon product-badge">Очікується</span> */
 .choice:has(> input:disabled), .choice.is-disabled, .choice.is-soon { opacity: .4; pointer-events: none; }
 .choice-sub > .choice-soon { display: flex; width: max-content; margin: var(--space-8) auto 0; }   /* its own line under the words */
+.choice-sub > .choice-soon[hidden] { display: none; }
+/* A FINISH NOT ON SALE CHOSEN (2026-12-10, choice.js data-soon): as a product card that is out — the picture half quiet, the price
+   faded, the badge shown; the discs stay, to look at the other finishes and to come back to one on sale */
+.choice.is-unavailable :is(.choice-pics, .choice-pic) { opacity: .5; }
+.choice.is-unavailable .choice-price { opacity: .4; }
+.choice.is-unavailable { pointer-events: none; }
+.choice.is-unavailable .choice-finish { pointer-events: auto; }   /* the discs stay live */
 
 .choice-name, .choice > b, .choice > span > b { font-size: var(--type-title); line-height: var(--leading-snug); font-weight: var(--weight-semibold); text-wrap: balance; }
 /* The second line a step quieter than the muted ink (2026-10-25): --ink-faint — 4.25:1 on the
