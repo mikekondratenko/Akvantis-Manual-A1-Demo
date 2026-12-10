@@ -2,33 +2,39 @@
    CALC — what A1 saves against bottled water (2026-12-10, Michael — the A1 landing's «калькулятор выгоды», backlog
    8.12 / 6.2). Rebuilt 14:34 after a morning of tries: one question, one answer.
    The behaviour: calc.js. Requires tokens.css, range.css (the kit's slider), type.css, button.css (the order button);
-   icons.js (water-jug, a1-vertical, pencil).
+   segmented.css (the period's tabs); icons.js (water-jug, a1-vertical, pencil).
 
    Top to bottom:
      «8 bottles a month» — the number in the words' size; the bottles over the slider, each over its handle place;
        under it, small, «≈ 4 people at home» (people are a hint, not a second control)
-     the answer, large, on a tinted plate: «Over 5 years you will save €167» (light cyan) or «A1 costs more by …»
+     the period: the kit's tabs — a year · 3 years · 5 years (14:39)
+     the answer, large, on a tinted plate: «Over 5 years you will save €210» (light cyan) or «A1 costs more by …»
        (light red); under it the one line that matters next — «A1 pays for itself in 36 months» or, when it does
-       not, «worth it from 7 bottles a month»; then the two prices it comes from, small; then the page's button
+       not, «worth it from 7 bottles a month»; «every year after the purchase ≈ €140»; then the two prices it comes
+       from, small, A1's with its cartridges a year («€85–170»); then the page's button
      the price of a bottle — «A 19 L bottle, 130 UAH with delivery ✎»: pressed, its own slider opens (calibration)
      «How it is counted» — folded (details)
 
    Markup (every word is the page's; numbers only on .calc):
-   <div class="calc" data-device="495" data-yearly="127.5" data-years="5" data-bottle-alt="130" data-rate="48" data-value="8" data-per-person="2">
+   <div class="calc" data-device="495" data-set="85" data-membrane="85" data-membrane-every="2" data-years="5" data-bottle-alt="130" data-rate="48" data-value="8" data-per-person="2">
      <div class="calc-field is-bottles">
        <p class="calc-label" id="calcB"><b class="calc-n">8</b> <span data-plural="bottle a month|bottles a month">bottles a month</span></p>
        <div class="calc-icons" data-icon="water-jug" aria-hidden="true"></div>
        <div class="range"><div class="range-track"></div><div class="range-fill"></div><input class="range-input" type="range" data-calc="bottles" aria-labelledby="calcB"></div>
        <p class="calc-hint">≈ <span class="calc-n">4</span> <span data-plural="person at home|people at home">people at home</span></p>
      </div>
+     <div class="segmented calc-years" role="tablist" aria-label="Period"><span class="segmented-thumb"></span>
+       <button class="segment-btn" type="button" role="tab" data-years="1" data-say="Over a year">Year</button> … data-years="3" … data-years="5" …</div>
      <div class="calc-result" aria-live="polite">
-       <p class="calc-say"><span class="is-plus">Over 5 years you will save</span><span class="is-minus">Over 5 years A1 costs more by</span></p>
+       <p class="calc-say"><span class="calc-when-t">Over 5 years</span> <span class="is-plus">you will save</span><span class="is-minus">A1 costs more by</span></p>
        <p class="calc-v"></p>
-       <p class="calc-next"><span class="calc-months is-plus">A1 pays for itself in <b class="calc-n"></b> <span data-plural="month|months">months</span></span>
-         <span class="calc-from is-minus">It pays from <b class="calc-n"></b> <span data-plural="bottle a month|bottles a month">bottles a month</span></span></p>
+       <p class="calc-next"><span class="calc-months">A1 pays for itself in <b class="calc-n"></b> <span data-plural="month|months">months</span></span>
+         <span class="calc-from">It pays from <b class="calc-n"></b> <span data-plural="bottle a month|bottles a month|bottles a month">bottles a month</span></span></p>
+       <p class="calc-yearly">Every year after the purchase you save ≈ <b class="calc-y"></b></p>
        <dl class="calc-sides">
          <div class="calc-side is-bottles"><dt><i data-icon="water-jug"></i>Bottles with delivery</dt><dd class="calc-v"></dd></div>
-         <div class="calc-side is-device"><dt><i data-icon="a1-vertical"></i>A1 with cartridges</dt><dd class="calc-v"></dd></div>
+         <div class="calc-side is-device"><dt><i data-icon="a1-vertical"></i>A1 with cartridges</dt><dd class="calc-v"></dd>
+           <dd class="calc-care">Cartridges <span class="calc-care-v"></span> a year</dd></div>
        </dl>
        <div class="calc-act"><a class="btn btn-primary" href="#order">Order A1</a></div>
      </div>
@@ -69,7 +75,9 @@
 .calc-result > .calc-v { font-size: var(--type-h1); line-height: 1.05; color: var(--accent-text); }
 .calc.is-minus .calc-result > .calc-v { color: var(--danger); }
 .calc-result > .calc-v > .price-alt { color: inherit; opacity: .8; }
-.calc-next { margin: 0; font-size: var(--type-body); }
+.calc-next, .calc-yearly { margin: 0; font-size: var(--type-body); }
+.calc-yearly[hidden] { display: none; }
+.calc-care { margin: 0; font-size: var(--type-caption); color: var(--ink-muted); }
 .calc-sides { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-16); margin: var(--space-8) 0 0; padding-top: var(--space-16);
   border-top: var(--hairline) solid var(--rule-soft); }
 .calc-side { display: grid; gap: var(--space-4); align-content: start; min-width: 0; }
